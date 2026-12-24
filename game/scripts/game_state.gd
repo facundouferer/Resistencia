@@ -1,0 +1,117 @@
+extends Node
+## Progress that survives zone changes and is written to the save file.
+
+const START_ZONE := "res://scenes/zones/street.tscn"
+## Where the journey continues after the first chapter.
+const CHAPTER_TWO_ZONE := "res://scenes/zones/river.tscn"
+const STORY := "res://scenes/story.tscn"
+const TITLE := "res://scenes/title.tscn"
+const CREATOR := "res://scenes/creator.tscn"
+
+var save_path := "user://save.json"
+var data := {}
+## Which story the story screen tells: "intro" or an ending name.
+var story := "intro"
+## Replaceable so tests can observe scene changes without performing them.
+var scene_changer: Callable = _change_scene
+
+
+func _ready() -> void:
+	reset()
+
+
+func reset() -> void:
+	data = {
+		"zone": START_ZONE,
+		"entry": "",
+		"day": 1,
+		"hour": 20.0,
+		"health": 5,
+		"food": 80.0,
+		"water": 80.0,
+		"energy": 80.0,
+		"items": {},
+		"taken": {},
+		"freed": 0,
+		"missions": {},
+		"upgrades": {},
+		"workbench": 0,
+		"bound": false,
+		"look": {"body": 0, "skin": 1, "hair": 0, "clothes": 0},
+	}
+
+
+func capture(player: Player, clock: GameClock) -> void:
+	data.day = clock.day
+	data.hour = clock.hour
+	data.health = player.health
+	data.food = player.survival.food
+	data.water = player.survival.water
+	data.energy = player.survival.energy
+	data.items = player.backpack.to_dictionary()
+
+
+func apply(player: Player, clock: GameClock) -> void:
+	clock.day = int(data.day)
+	clock.hour = data.hour
+	player.refresh_upgrades()
+	player.health = mini(int(data.health), player.max_health)
+	player.survival.food = data.food
+	player.survival.water = data.water
+	player.survival.energy = data.energy
+	player.backpack.load_dictionary(data.items)
+
+
+func travel(zone: String, entry: String) -> void:
+	data.zone = zone
+	data.entry = entry
+	go_to(zone)
+
+
+func tell_story(id: String) -> void:
+	story = id
+	go_to(STORY)
+
+
+func go_to(scene: String) -> void:
+	scene_changer.call(scene)
+
+
+## Remembers that a pickup, barrier or captive is gone for good.
+func take(node: Node) -> void:
+	data.taken[_key(node)] = true
+
+
+func is_taken(node: Node) -> bool:
+	return data.taken.has(_key(node))
+
+
+func has_save() -> bool:
+	return FileAccess.file_exists(save_path)
+
+
+func save_game() -> bool:
+	var file := FileAccess.open(save_path, FileAccess.WRITE)
+	if file == null:
+		return false
+	file.store_string(JSON.stringify(data))
+	return true
+
+
+func load_game() -> bool:
+	if not has_save():
+		return false
+	var loaded: Variant = JSON.parse_string(FileAccess.get_file_as_string(save_path))
+	if not loaded is Dictionary:
+		return false
+	reset()
+	data.merge(loaded, true)
+	return true
+
+
+func _key(node: Node) -> String:
+	return "%s/%s" % [data.zone, node.name]
+
+
+func _change_scene(scene: String) -> void:
+	get_tree().change_scene_to_file.call_deferred(scene)

@@ -1,0 +1,150 @@
+[gd_scene load_steps=41 format=3]
+
+[ext_resource type="Script" path="res://scripts/level.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/skyline.gd" id="2"]
+[ext_resource type="PackedScene" path="res://scenes/block.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://scenes/player.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://scenes/enemy.tscn" id="5"]
+[ext_resource type="Script" path="res://scripts/game_clock.gd" id="6"]
+[ext_resource type="PackedScene" path="res://scenes/hud.tscn" id="7"]
+[ext_resource type="PackedScene" path="res://scenes/barrier.tscn" id="8"]
+[ext_resource type="PackedScene" path="res://scenes/pickup.tscn" id="9"]
+[ext_resource type="PackedScene" path="res://scenes/shelter.tscn" id="10"]
+[ext_resource type="PackedScene" path="res://scenes/note.tscn" id="11"]
+[ext_resource type="PackedScene" path="res://scenes/captive.tscn" id="12"]
+[ext_resource type="PackedScene" path="res://scenes/zone_exit.tscn" id="13"]
+[ext_resource type="PackedScene" path="res://scenes/door.tscn" id="14"]
+[ext_resource type="PackedScene" path="res://scenes/ignacio.tscn" id="15"]
+[ext_resource type="PackedScene" path="res://scenes/son.tscn" id="16"]
+[ext_resource type="Texture2D" path="res://art/scenery/far.png" id="a_far"]
+[ext_resource type="Texture2D" path="res://art/scenery/middle.png" id="a_middle"]
+[ext_resource type="Texture2D" path="res://art/scenery/near_river.png" id="a_near_plaza"]
+[ext_resource type="Texture2D" path="res://art/scenery/ground_stone.png" id="a_ground_stone"]
+[ext_resource type="Texture2D" path="res://art/scenery/ground_wild.png" id="a_ground_wild"]
+[ext_resource type="Texture2D" path="res://art/scenery/platform_street.png" id="a_platform_street"]
+[ext_resource type="Texture2D" path="res://art/scenery/platform_marble.png" id="a_platform_marble"]
+[ext_resource type="Texture2D" path="res://art/scenery/barrier_vines.png" id="a_barrier_vines"]
+[ext_resource type="Texture2D" path="res://art/scenery/barrier_gate.png" id="a_barrier_gate"]
+[ext_resource type="Script" path="res://scripts/water.gd" id="water"]
+[ext_resource type="PackedScene" path="res://scenes/survivor.tscn" id="20"]
+[ext_resource type="PackedScene" path="res://scenes/clue.tscn" id="21"]
+[ext_resource type="PackedScene" path="res://scenes/workbench.tscn" id="22"]
+[ext_resource type="PackedScene" path="res://scenes/hideout.tscn" id="23"]
+[ext_resource type="PackedScene" path="res://scenes/radio.tscn" id="24"]
+[ext_resource type="PackedScene" path="res://scenes/thrower.tscn" id="25"]
+[ext_resource type="PackedScene" path="res://scenes/shield_bearer.tscn" id="26"]
+[ext_resource type="PackedScene" path="res://scenes/guard.tscn" id="27"]
+[ext_resource type="PackedScene" path="res://scenes/collector.tscn" id="28"]
+[ext_resource type="Script" path="res://scripts/flood.gd" id="29"]
+[ext_resource type="Texture2D" path="res://art/scenery/footprints.png" id="t_steps"]
+[ext_resource type="Texture2D" path="res://art/scenery/toy.png" id="t_toy"]
+[ext_resource type="Texture2D" path="res://art/scenery/map_chest.png" id="t_map"]
+[ext_resource type="Texture2D" path="res://art/scenery/wall_inside.png" id="t_wall"]
+
+[node name="Zone" type="Node2D"]
+script = ExtResource("1")
+title = "Peaje del río"
+width = 2700
+
+[node name="Far" type="Parallax2D" parent="."]
+scroll_scale = Vector2(0.15, 1)
+repeat_size = Vector2(1600, 0)
+repeat_times = 3
+
+[node name="Skyline" type="Node2D" parent="Far"]
+script = ExtResource("2")
+modulate = Color(1, 1, 1, 1)
+picture = ExtResource("a_far")
+
+[node name="Middle" type="Parallax2D" parent="."]
+scroll_scale = Vector2(0.4, 1)
+repeat_size = Vector2(1600, 0)
+repeat_times = 3
+
+[node name="Skyline" type="Node2D" parent="Middle"]
+script = ExtResource("2")
+modulate = Color(0.85, 0.88, 0.95, 1)
+picture = ExtResource("a_middle")
+
+[node name="Near" type="Parallax2D" parent="."]
+scroll_scale = Vector2(0.7, 1)
+repeat_size = Vector2(1600, 0)
+repeat_times = 3
+
+[node name="Skyline" type="Node2D" parent="Near"]
+script = ExtResource("2")
+modulate = Color(0.68, 0.74, 0.82, 1)
+picture = ExtResource("a_near_plaza")
+
+[node name="Clock" type="Node" parent="."]
+script = ExtResource("6")
+
+[node name="Tint" type="CanvasModulate" parent="."]
+
+[node name="Level" type="Node2D" parent="."]
+
+[node name="Ground1" parent="Level" instance=ExtResource("3")]
+position = Vector2(0, 600)
+size = Vector2(2700, 200)
+art = ExtResource("a_ground_stone")
+
+[node name="WallLeft" parent="Level" instance=ExtResource("3")]
+position = Vector2(-40, -400)
+size = Vector2(40, 1200)
+
+[node name="WallRight" parent="Level" instance=ExtResource("3")]
+position = Vector2(2700, -400)
+size = Vector2(40, 1200)
+
+[node name="Platform1" parent="Level" instance=ExtResource("3")]
+position = Vector2(1050, 510)
+size = Vector2(170, 24)
+art = ExtResource("a_platform_marble")
+one_way = true
+
+[node name="Platform2" parent="Level" instance=ExtResource("3")]
+position = Vector2(2050, 510)
+size = Vector2(170, 24)
+art = ExtResource("a_platform_marble")
+one_way = true
+
+[node name="ToPlaza" parent="." instance=ExtResource("13")]
+position = Vector2(30, 300)
+target = "res://scenes/zones/plaza.tscn"
+entry = "FromRiver"
+
+[node name="FromPlaza" type="Marker2D" parent="."]
+position = Vector2(150, 560)
+
+[node name="ToRiver" parent="." instance=ExtResource("13")]
+position = Vector2(2670, 300)
+target = "res://scenes/zones/river.tscn"
+entry = "FromPlaza"
+needs_mission = "collector"
+locked_text = "La barrera no se levanta mientras mande el recaudador"
+
+[node name="FromRiver" type="Marker2D" parent="."]
+position = Vector2(2550, 560)
+
+[node name="Shelter1" parent="." instance=ExtResource("10")]
+position = Vector2(400, 535)
+
+[node name="Pickup1" parent="." instance=ExtResource("9")]
+position = Vector2(620, 570)
+item = 0
+
+[node name="Pickup2" parent="." instance=ExtResource("9")]
+position = Vector2(700, 570)
+item = 1
+
+[node name="Note1" parent="." instance=ExtResource("11")]
+position = Vector2(800, 575)
+text = "Tarifa: adultos, lo que tengan. Chicos, no pagan: se quedan."
+
+[node name="Collector" parent="." instance=ExtResource("28")]
+position = Vector2(1750, 550)
+
+[node name="Player" parent="." instance=ExtResource("4")]
+position = Vector2(160, 560)
+
+[node name="HUD" parent="." instance=ExtResource("7")]

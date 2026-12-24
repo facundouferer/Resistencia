@@ -1,0 +1,15 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/zone_exit.gd" id="1"]
+
+[sub_resource type="RectangleShape2D" id="shape"]
+size = Vector2(60, 600)
+
+[node name="ZoneExit" type="Area2D"]
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("1")
+prompt = "Entrar"
+
+[node name="Collision" type="CollisionShape2D" parent="."]
+shape = SubResource("shape")

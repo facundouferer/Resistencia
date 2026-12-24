@@ -1,0 +1,290 @@
+[gd_scene load_steps=41 format=3]
+
+[ext_resource type="Script" path="res://scripts/level.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/skyline.gd" id="2"]
+[ext_resource type="PackedScene" path="res://scenes/block.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://scenes/player.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://scenes/enemy.tscn" id="5"]
+[ext_resource type="Script" path="res://scripts/game_clock.gd" id="6"]
+[ext_resource type="PackedScene" path="res://scenes/hud.tscn" id="7"]
+[ext_resource type="PackedScene" path="res://scenes/barrier.tscn" id="8"]
+[ext_resource type="PackedScene" path="res://scenes/pickup.tscn" id="9"]
+[ext_resource type="PackedScene" path="res://scenes/shelter.tscn" id="10"]
+[ext_resource type="PackedScene" path="res://scenes/note.tscn" id="11"]
+[ext_resource type="PackedScene" path="res://scenes/captive.tscn" id="12"]
+[ext_resource type="PackedScene" path="res://scenes/zone_exit.tscn" id="13"]
+[ext_resource type="PackedScene" path="res://scenes/door.tscn" id="14"]
+[ext_resource type="PackedScene" path="res://scenes/ignacio.tscn" id="15"]
+[ext_resource type="PackedScene" path="res://scenes/son.tscn" id="16"]
+[ext_resource type="Texture2D" path="res://art/scenery/far.png" id="a_far"]
+[ext_resource type="Texture2D" path="res://art/scenery/middle.png" id="a_middle"]
+[ext_resource type="Texture2D" path="res://art/scenery/near_city.png" id="a_near_plaza"]
+[ext_resource type="Texture2D" path="res://art/scenery/ground_stone.png" id="a_ground_stone"]
+[ext_resource type="Texture2D" path="res://art/scenery/ground_wild.png" id="a_ground_wild"]
+[ext_resource type="Texture2D" path="res://art/scenery/platform_street.png" id="a_platform_street"]
+[ext_resource type="Texture2D" path="res://art/scenery/platform_marble.png" id="a_platform_marble"]
+[ext_resource type="Texture2D" path="res://art/scenery/barrier_vines.png" id="a_barrier_vines"]
+[ext_resource type="Texture2D" path="res://art/scenery/barrier_gate.png" id="a_barrier_gate"]
+[ext_resource type="Script" path="res://scripts/water.gd" id="water"]
+[ext_resource type="PackedScene" path="res://scenes/survivor.tscn" id="20"]
+[ext_resource type="PackedScene" path="res://scenes/clue.tscn" id="21"]
+[ext_resource type="PackedScene" path="res://scenes/workbench.tscn" id="22"]
+[ext_resource type="PackedScene" path="res://scenes/hideout.tscn" id="23"]
+[ext_resource type="PackedScene" path="res://scenes/radio.tscn" id="24"]
+[ext_resource type="PackedScene" path="res://scenes/thrower.tscn" id="25"]
+[ext_resource type="PackedScene" path="res://scenes/shield_bearer.tscn" id="26"]
+[ext_resource type="PackedScene" path="res://scenes/guard.tscn" id="27"]
+[ext_resource type="PackedScene" path="res://scenes/collector.tscn" id="28"]
+[ext_resource type="Script" path="res://scripts/flood.gd" id="29"]
+[ext_resource type="Texture2D" path="res://art/scenery/footprints.png" id="t_steps"]
+[ext_resource type="Texture2D" path="res://art/scenery/toy.png" id="t_toy"]
+[ext_resource type="Texture2D" path="res://art/scenery/map_chest.png" id="t_map"]
+[ext_resource type="Texture2D" path="res://art/scenery/wall_inside.png" id="t_wall"]
+
+[node name="Zone" type="Node2D"]
+script = ExtResource("1")
+title = "Terrazas de la peatonal"
+width = 1500
+music = "jungle"
+top = -1250
+
+[node name="Far" type="Parallax2D" parent="."]
+scroll_scale = Vector2(0.15, 1)
+repeat_size = Vector2(1600, 0)
+repeat_times = 3
+
+[node name="Skyline" type="Node2D" parent="Far"]
+script = ExtResource("2")
+modulate = Color(1, 1, 1, 1)
+picture = ExtResource("a_far")
+
+[node name="Middle" type="Parallax2D" parent="."]
+scroll_scale = Vector2(0.4, 1)
+repeat_size = Vector2(1600, 0)
+repeat_times = 3
+
+[node name="Skyline" type="Node2D" parent="Middle"]
+script = ExtResource("2")
+modulate = Color(0.85, 0.88, 0.95, 1)
+picture = ExtResource("a_middle")
+
+[node name="Near" type="Parallax2D" parent="."]
+scroll_scale = Vector2(0.7, 1)
+repeat_size = Vector2(1600, 0)
+repeat_times = 3
+
+[node name="Skyline" type="Node2D" parent="Near"]
+script = ExtResource("2")
+modulate = Color(0.68, 0.74, 0.82, 1)
+picture = ExtResource("a_near_plaza")
+
+[node name="Wall" type="TextureRect" parent="."]
+offset_left = 300.0
+offset_top = -840.0
+offset_right = 750.0
+offset_bottom = -120.0
+scale = Vector2(2, 2)
+modulate = Color(0.62, 0.6, 0.62, 1)
+texture = ExtResource("t_wall")
+stretch_mode = 1
+
+[node name="Clock" type="Node" parent="."]
+script = ExtResource("6")
+
+[node name="Tint" type="CanvasModulate" parent="."]
+
+[node name="Level" type="Node2D" parent="."]
+
+[node name="Ground1" parent="Level" instance=ExtResource("3")]
+position = Vector2(0, 600)
+size = Vector2(1500, 200)
+art = ExtResource("a_ground_stone")
+
+[node name="WallLeft" parent="Level" instance=ExtResource("3")]
+position = Vector2(-40, -1800)
+size = Vector2(40, 2600)
+
+[node name="WallRight" parent="Level" instance=ExtResource("3")]
+position = Vector2(1500, -1800)
+size = Vector2(40, 2600)
+
+[node name="Stair0a" parent="Level" instance=ExtResource("3")]
+position = Vector2(1220, 510)
+size = Vector2(130, 24)
+art = ExtResource("a_platform_street")
+one_way = true
+
+[node name="Stair0b" parent="Level" instance=ExtResource("3")]
+position = Vector2(1350, 420)
+size = Vector2(130, 24)
+art = ExtResource("a_platform_street")
+one_way = true
+
+[node name="Stair0c" parent="Level" instance=ExtResource("3")]
+position = Vector2(1220, 330)
+size = Vector2(130, 24)
+art = ExtResource("a_platform_street")
+one_way = true
+
+[node name="Terrace1" parent="Level" instance=ExtResource("3")]
+position = Vector2(300, 240)
+size = Vector2(900, 24)
+art = ExtResource("a_platform_marble")
+one_way = true
+
+[node name="Stair1a" parent="Level" instance=ExtResource("3")]
+position = Vector2(150, 150)
+size = Vector2(130, 24)
+art = ExtResource("a_platform_street")
+one_way = true
+
+[node name="Stair1b" parent="Level" instance=ExtResource("3")]
+position = Vector2(20, 60)
+size = Vector2(130, 24)
+art = ExtResource("a_platform_street")
+one_way = true
+
+[node name="Stair1c" parent="Level" instance=ExtResource("3")]
+position = Vector2(150, -30)
+size = Vector2(130, 24)
+art = ExtResource("a_platform_street")
+one_way = true
+
+[node name="Terrace2" parent="Level" instance=ExtResource("3")]
+position = Vector2(300, -120)
+size = Vector2(900, 24)
+art = ExtResource("a_platform_marble")
+one_way = true
+
+[node name="Stair2a" parent="Level" instance=ExtResource("3")]
+position = Vector2(1220, -210)
+size = Vector2(130, 24)
+art = ExtResource("a_platform_street")
+one_way = true
+
+[node name="Stair2b" parent="Level" instance=ExtResource("3")]
+position = Vector2(1350, -300)
+size = Vector2(130, 24)
+art = ExtResource("a_platform_street")
+one_way = true
+
+[node name="Stair2c" parent="Level" instance=ExtResource("3")]
+position = Vector2(1220, -390)
+size = Vector2(130, 24)
+art = ExtResource("a_platform_street")
+one_way = true
+
+[node name="Terrace3" parent="Level" instance=ExtResource("3")]
+position = Vector2(300, -480)
+size = Vector2(900, 24)
+art = ExtResource("a_platform_marble")
+one_way = true
+
+[node name="Stair3a" parent="Level" instance=ExtResource("3")]
+position = Vector2(150, -570)
+size = Vector2(130, 24)
+art = ExtResource("a_platform_street")
+one_way = true
+
+[node name="Stair3b" parent="Level" instance=ExtResource("3")]
+position = Vector2(20, -660)
+size = Vector2(130, 24)
+art = ExtResource("a_platform_street")
+one_way = true
+
+[node name="Stair3c" parent="Level" instance=ExtResource("3")]
+position = Vector2(150, -750)
+size = Vector2(130, 24)
+art = ExtResource("a_platform_street")
+one_way = true
+
+[node name="Terrace4" parent="Level" instance=ExtResource("3")]
+position = Vector2(120, -840)
+size = Vector2(1260, 24)
+art = ExtResource("a_platform_marble")
+one_way = true
+
+[node name="Ledge1" parent="Level" instance=ExtResource("3")]
+position = Vector2(1310, 150)
+size = Vector2(120, 24)
+art = ExtResource("a_platform_marble")
+one_way = true
+
+[node name="Ledge2" parent="Level" instance=ExtResource("3")]
+position = Vector2(70, -210)
+size = Vector2(130, 24)
+art = ExtResource("a_platform_marble")
+one_way = true
+
+[node name="Ledge3" parent="Level" instance=ExtResource("3")]
+position = Vector2(1310, -570)
+size = Vector2(120, 24)
+art = ExtResource("a_platform_marble")
+one_way = true
+
+[node name="ToStreet" parent="." instance=ExtResource("14")]
+position = Vector2(90, 535)
+target = "res://scenes/zones/street.tscn"
+entry = "FromRooftop"
+prompt = "Bajar a la peatonal"
+
+[node name="Door" type="Marker2D" parent="."]
+position = Vector2(180, 560)
+
+[node name="Part1" parent="." instance=ExtResource("9")]
+position = Vector2(1370, 120)
+item = 7
+
+[node name="Part2" parent="." instance=ExtResource("9")]
+position = Vector2(130, -240)
+item = 7
+
+[node name="Part3" parent="." instance=ExtResource("9")]
+position = Vector2(1370, -600)
+item = 7
+
+[node name="Radio" parent="." instance=ExtResource("24")]
+position = Vector2(750, -880)
+
+[node name="Note1" parent="." instance=ExtResource("11")]
+position = Vector2(420, 575)
+text = "Cuaderno de Tito: Frecuencia 104.7. Si algún día anda, que alguien diga que seguimos acá."
+
+[node name="Enemy1" parent="." instance=ExtResource("5")]
+position = Vector2(700, 200)
+
+[node name="Thrower1" parent="." instance=ExtResource("25")]
+position = Vector2(800, -160)
+
+[node name="Enemy2" parent="." instance=ExtResource("5")]
+position = Vector2(500, -520)
+
+[node name="Thrower2" parent="." instance=ExtResource("25")]
+position = Vector2(950, -520)
+
+[node name="Pickup1" parent="." instance=ExtResource("9")]
+position = Vector2(360, 210)
+item = 1
+
+[node name="Pickup2" parent="." instance=ExtResource("9")]
+position = Vector2(1140, -150)
+item = 0
+
+[node name="Pickup3" parent="." instance=ExtResource("9")]
+position = Vector2(360, -510)
+item = 1
+
+[node name="Scrap1" parent="." instance=ExtResource("9")]
+position = Vector2(360, -870)
+item = 5
+amount = 8
+
+[node name="Scrap2" parent="." instance=ExtResource("9")]
+position = Vector2(1150, -870)
+item = 5
+amount = 4
+
+[node name="Player" parent="." instance=ExtResource("4")]
+position = Vector2(160, 560)
+
+[node name="HUD" parent="." instance=ExtResource("7")]
