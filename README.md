@@ -1,0 +1,65 @@
+# Resistencia
+
+Videojuego 2D de plataformas, pelea y supervivencia, hecho en Godot para Mac y Windows. Transcurre en una Resistencia (Chaco, Argentina) futura, inundada y tomada por la selva. Una madre o un padre busca a su hijo, secuestrado por Los Lapachos, una tribu esclavista liderada por Ignacio.
+
+![La peatonal](docs/media/peatonal.png)
+
+[Video corto del movimiento](docs/media/movimiento.mp4)
+
+## Estado
+
+El capítulo uno se puede jugar entero, con seis misiones. Falta que una persona lo juegue de punta a punta para medir la duración y la dificultad. El detalle está en [avance.md](docs/avance.md).
+
+## Documentación
+
+| Documento | Contenido |
+|---|---|
+| [Diseño](docs/diseno.md) | Historia, mundo, personajes, finales y decisiones abiertas |
+| [Guía del juego](docs/guia-del-juego.md) | Controles, reglas, zonas, misiones, enemigos y mejoras, con sus valores |
+| [Arquitectura](docs/arquitectura.md) | Cómo está organizado el código y cómo agregar contenido |
+| [Arte y sonido](docs/arte-y-sonido.md) | Cómo se generan los dibujos, el movimiento humano y la música |
+| [Avance](docs/avance.md) | Qué se hizo, qué se probó, decisiones y pendientes |
+| [Registro de tareas](odd/tasks/resistencia-game.md) | Pedidos textuales, tareas y evidencias (en inglés) |
+
+## Requisitos
+
+- Godot 4.7.2, y sus plantillas de exportación para generar los instalables.
+- Python 3, solo para regenerar dibujos o sonidos. No usa bibliotecas externas.
+
+Los comandos siguientes se ejecutan desde la raíz del repositorio. En Mac, `godot` suele ser `/Applications/Godot.app/Contents/MacOS/Godot`.
+
+## Abrir el juego
+
+En una copia recién clonada, primero hay que importar los recursos:
+
+```bash
+godot --headless --path game --import
+```
+
+```bash
+godot --path game
+```
+
+## Probar
+
+```bash
+godot --headless --fixed-fps 60 --path game res://tests/test_runner.tscn
+```
+
+Para ir más rápido, se pueden correr tres partes a la vez agregando al final `-- 1/3`, `-- 2/3` y `-- 3/3`.
+
+## Generar los instalables
+
+```bash
+mkdir -p game/export/macos game/export/windows
+```
+
+```bash
+godot --headless --path game --export-release macOS export/macos/Resistencia.zip
+```
+
+```bash
+godot --headless --path game --export-release Windows export/windows/Resistencia.exe
+```
+
+Los instalables no se guardan en Git: pesan mucho y se regeneran con estos comandos. La versión de Mac no está notarizada, así que macOS puede bloquearla la primera vez; se habilita en Ajustes del Sistema → Privacidad y seguridad → «Abrir igualmente».
