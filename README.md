@@ -10,6 +10,8 @@ Videojuego 2D de plataformas, pelea y supervivencia, hecho en Godot para Mac y W
 
 El capítulo uno se puede jugar entero, con seis misiones. Falta que una persona lo juegue de punta a punta para medir la duración y la dificultad. El detalle está en [avance.md](docs/avance.md).
 
+El juego está en migración a 3D. Lo que se abre hoy sigue siendo la versión 2D. El plan y el estado están en [MIGRACION_3D.md](docs/MIGRACION_3D.md).
+
 ## Documentación
 
 | Documento | Contenido |
@@ -18,7 +20,9 @@ El capítulo uno se puede jugar entero, con seis misiones. Falta que una persona
 | [Guía del juego](docs/guia-del-juego.md) | Controles, reglas, zonas, misiones, enemigos y mejoras, con sus valores |
 | [Arquitectura](docs/arquitectura.md) | Cómo está organizado el código y cómo agregar contenido |
 | [Arte y sonido](docs/arte-y-sonido.md) | Cómo se generan los dibujos, el movimiento humano y la música |
+| [Migración a 3D](docs/MIGRACION_3D.md) | Diagnóstico, arquitectura propuesta, fases y preguntas |
 | [Avance](docs/avance.md) | Qué se hizo, qué se probó, decisiones y pendientes |
+| [Cambios](CHANGELOG.md) | Historial de versiones |
 | [Registro de tareas](odd/tasks/resistencia-game.md) | Pedidos textuales, tareas y evidencias (en inglés) |
 
 ## Requisitos

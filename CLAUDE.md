@@ -1,0 +1,47 @@
+# Resistencia
+
+Videojuego en Godot 4.7.2 para Mac y Windows. Está en migración de 2D lateral a 3D.
+
+## Antes de trabajar
+
+- Leer `docs/MIGRACION_3D.md`: tiene el estado, las decisiones, el orden y las preguntas abiertas.
+- El trabajo va por fases. Al terminar cada una hay que frenar y esperar la aprobación de Facundo.
+- Verificar que no haya cambios sin guardar. La carpeta `.atl/` la generan herramientas externas y no se incluye en los commits.
+
+## Reglas
+
+- Trabajar en `main`, con commits chicos y mensajes en español con prefijo convencional (`feat:`, `fix:`, `docs:`).
+- No subir nada a GitHub sin pedido: el repositorio es público. No reescribir el historial.
+- No borrar escenas, scripts ni arte 2D hasta que Facundo apruebe el reemplazo. La etiqueta `antes-de-3d` marca el estado previo.
+- No inventar misiones ni diálogos. Si un pedido contradice el juego, avisar.
+- No sumar un asset sin verificar su licencia y registrarlo en `docs/ASSETS.md`. Los que no se puedan redistribuir quedan fuera de Git.
+- No decir que algo funciona sin haberlo ejecutado.
+- No revisar ni cambiar la música por ahora.
+
+## Convenciones
+
+- Código y comentarios en inglés. Textos del jugador y documentación en español.
+- El mundo informa eventos con `Missions.report()`. No conoce las misiones.
+- El progreso está en `GameState.data` y se guarda como JSON en `user://save.json`. Es la partida real de Facundo: las pruebas usan otro archivo.
+- Los objetos de la mochila se guardan por número: agregar los nuevos al final de `Backpack.Item`.
+- `scripts/clips.gd` se genera con `tools/characters.py` y no se edita a mano.
+
+La organización del código actual está en `docs/arquitectura.md`.
+
+## Comandos
+
+Se ejecutan desde la raíz. En esta Mac, Godot está en `/Applications/Godot.app/Contents/MacOS/Godot`.
+
+```bash
+/Applications/Godot.app/Contents/MacOS/Godot --headless --path game --import
+```
+
+```bash
+/Applications/Godot.app/Contents/MacOS/Godot --headless --fixed-fps 60 --path game res://tests/test_runner.tscn
+```
+
+```bash
+/Applications/Godot.app/Contents/MacOS/Godot --path game
+```
+
+Los comandos para exportar están en `README.md`.
