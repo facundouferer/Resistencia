@@ -1,7 +1,6 @@
 extends Node
 ## Plays music, ambience and effects. Press M to mute everything.
 
-
 const FOLDER := "res://audio/%s.wav"
 const VOICES := 10
 const FADE_SECONDS := 0.7

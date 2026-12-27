@@ -10,7 +10,8 @@ var story := "intro"
 var scene_changer: Callable = _change_scene
 
 
-func _ready() -> void:
+## Here and not in _ready, because things in the city ask what was taken as they enter the tree.
+func _init() -> void:
 	reset()
 
 
