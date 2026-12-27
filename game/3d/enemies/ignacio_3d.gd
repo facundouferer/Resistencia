@@ -73,7 +73,7 @@ func _act(delta: float) -> Vector3:
 			return _facing * charge_speed
 		Phase.REST:
 			if _phase_left <= 0.0:
-				spoke.emit(Ignacio.TAUNTS[_taunt % Ignacio.TAUNTS.size()])
+				spoke.emit(Conversations.TAUNTS.ignacio[_taunt % Conversations.TAUNTS.ignacio.size()])
 				_taunt += 1
 				_go(Phase.STALK, 1.6)
 	return Vector3.ZERO

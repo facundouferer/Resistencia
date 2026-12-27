@@ -6,12 +6,6 @@ const BOSS_SHEET := preload("res://art/characters/ignacio.png")
 
 enum Phase { STALK, WINDUP, CHARGE, REST }
 
-const TAUNTS := [
-	"Ignacio: ¡Qué linda visita! Pasen, pasen, que hay lugar.",
-	"Ignacio: Yo les di un techo. ¿Vos qué le diste?",
-	"Ignacio: Tu hijo ya me sonríe, ¿sabías?",
-	"Ignacio: Esta ciudad se hundió, y yo la saqué a flote.",
-]
 
 @export var charge_speed := 430.0
 @export var leap_speed := 560.0
@@ -62,7 +56,7 @@ func _walk() -> void:
 		Phase.REST:
 			velocity.x = 0.0
 			if _phase_left <= 0.0:
-				spoke.emit(TAUNTS[_taunt % TAUNTS.size()])
+				spoke.emit(Conversations.TAUNTS.ignacio[_taunt % Conversations.TAUNTS.ignacio.size()])
 				_taunt += 1
 				_enter(Phase.STALK, 1.6)
 

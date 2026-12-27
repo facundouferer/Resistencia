@@ -1,14 +1,22 @@
 class_name BenchPoint
 extends UsePoint
-## Workbench. Costs and improvements are the ones of the 2D game.
+## Workbench. Turns scrap into permanent improvements, one after another.
+
+const UPGRADES := [
+	{"cost": 6, "stat": "health", "text": "Vendas y placas: más vida"},
+	{"cost": 10, "stat": "strength", "text": "Nudillos y filo: más daño"},
+	{"cost": 12, "stat": "food", "text": "Cocina: la comida rinde más"},
+	{"cost": 16, "stat": "health", "text": "Chaleco reforzado: más vida"},
+	{"cost": 24, "stat": "strength", "text": "Hoja templada: más daño"},
+]
 
 
 func use(hero: Hero) -> void:
 	var level := int(GameState.data.workbench)
-	if level >= Workbench.UPGRADES.size():
+	if level >= UPGRADES.size():
 		hero.noticed.emit("Ya no queda nada por mejorar")
 		return
-	var upgrade: Dictionary = Workbench.UPGRADES[level]
+	var upgrade: Dictionary = UPGRADES[level]
 	var scrap := hero.backpack.count(Backpack.Item.SCRAP)
 	if scrap < upgrade.cost:
 		hero.noticed.emit("%s. Chatarra: %d de %d" % [upgrade.text, scrap, upgrade.cost])

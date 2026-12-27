@@ -9,11 +9,6 @@ const THROW_TIME := 0.42
 
 enum Phase { WALK, THROW, WINDUP, LUNGE, REST }
 
-const TAUNTS := [
-	"Recaudador: Para cruzar se paga. Con lo que tengas.",
-	"Recaudador: Tu pibe ya cruzó. Ese salió barato.",
-	"Recaudador: Todo tiene precio en esta ciudad. Vos también.",
-]
 
 var _phase := Phase.REST
 var _phase_left := 1.0
@@ -92,7 +87,7 @@ func _walk() -> void:
 				_enter(Phase.REST, 1.3)
 		Phase.REST:
 			if _phase_left <= 0.0:
-				spoke.emit(TAUNTS[_taunt % TAUNTS.size()])
+				spoke.emit(Conversations.TAUNTS.collector[_taunt % Conversations.TAUNTS.collector.size()])
 				_taunt += 1
 				_enter(Phase.WALK, 1.6)
 

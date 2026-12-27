@@ -122,7 +122,7 @@ func _act(delta: float) -> Vector3:
 				return _facing * lunge_speed
 		Phase.REST:
 			if _phase_left <= 0.0:
-				spoke.emit(Collector.TAUNTS[_taunt % Collector.TAUNTS.size()])
+				spoke.emit(Conversations.TAUNTS.collector[_taunt % Conversations.TAUNTS.collector.size()])
 				_taunt += 1
 				_go(Phase.WALK, 1.6)
 	return Vector3.ZERO

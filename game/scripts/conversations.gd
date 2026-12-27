@@ -114,6 +114,21 @@ const ALL := {
 ## Advice that changes in the 3D game, where nobody jumps.
 const IN_3D := {"Al del escudo no le pegues de frente. Saltalo.": "Al del escudo no le pegues de frente. Buscale la espalda."}
 
+## What the bosses shout while they fight.
+const TAUNTS := {
+	"ignacio": [
+		"Ignacio: ¡Qué linda visita! Pasen, pasen, que hay lugar.",
+		"Ignacio: Yo les di un techo. ¿Vos qué le diste?",
+		"Ignacio: Tu hijo ya me sonríe, ¿sabías?",
+		"Ignacio: Esta ciudad se hundió, y yo la saqué a flote.",
+	],
+	"collector": [
+		"Recaudador: Para cruzar se paga. Con lo que tengas.",
+		"Recaudador: Tu pibe ya cruzó. Ese salió barato.",
+		"Recaudador: Todo tiene precio en esta ciudad. Vos también.",
+	],
+}
+
 
 static func find(npc: String) -> Dictionary:
 	for entry: Dictionary in ALL[npc]:
