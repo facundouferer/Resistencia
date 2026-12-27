@@ -18,8 +18,7 @@ func _refresh() -> void:
 
 
 func _start() -> void:
-	GameState.data.bound = true
-	GameState.go_to(Save3D.START)
+	Save3D.tell_story("intro")
 
 
 func _process(delta: float) -> void:
