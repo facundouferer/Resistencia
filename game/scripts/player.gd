@@ -12,7 +12,6 @@ signal talk_requested(lines: Array, after: Callable)
 ## Emitted when the ropes from the opening scene break.
 signal freed
 
-const BASE_HEALTH := 5
 const PULLS_TO_BREAK_FREE := 6
 const STEP_DISTANCE := 85.0
 
@@ -35,8 +34,6 @@ const STEP_DISTANCE := 85.0
 @export var jump_buffer := 0.12
 
 @export_group("Combat")
-@export var max_health := 5
-@export var attack_damage := 1
 ## The blow lands while the arm is extended: from `attack_start` to `attack_end`.
 @export var attack_start := 0.1
 @export var attack_end := 0.28
@@ -44,17 +41,21 @@ const STEP_DISTANCE := 85.0
 ## Speed multiplier while striking on the ground, because the feet are planted.
 @export var attack_step := 0.35
 @export var invulnerability_time := 0.8
-@export var machete_damage := 2
 
 @export_group("Survival")
-@export var food_value := 35.0
-@export var water_value := 40.0
 ## Speed multiplier while exhausted.
 @export var tired_speed := 0.6
 
 @export var fall_limit := 900.0
 
-var health := 0
+var health: int:
+	get:
+		return vitals.health
+	set(value):
+		vitals.health = value
+var max_health: int:
+	get:
+		return vitals.max_health
 var facing := 1.0
 var bound := false
 
@@ -76,6 +77,7 @@ var _land_age := 1.0
 var _stop_age := 1.0
 var _was_moving := false
 
+@onready var vitals: Vitals = $Vitals
 @onready var survival: Survival = $Survival
 @onready var backpack: Backpack = $Backpack
 @onready var _hitbox: Area2D = $Hitbox
@@ -83,7 +85,8 @@ var _was_moving := false
 
 func _ready() -> void:
 	_spawn_position = global_position
-	health = max_health
+	vitals.changed.connect(health_changed.emit)
+	vitals.died.connect(_die)
 	survival.starving.connect(lose_health.bind(1))
 
 
@@ -108,13 +111,7 @@ func _physics_process(delta: float) -> void:
 
 ## Applies what the workbench and the missions have improved.
 func refresh_upgrades() -> void:
-	var upgrades: Dictionary = GameState.data.upgrades
-	var strength := int(upgrades.get("strength", 0))
-	max_health = BASE_HEALTH + int(upgrades.get("health", 0)) * 2
-	attack_damage = 1 + strength
-	machete_damage = 2 + strength
-	food_value = 35.0 + 15.0 * int(upgrades.get("food", 0))
-	water_value = 60.0 if Missions.status("water") == Missions.DONE else 40.0
+	vitals.refresh_upgrades()
 
 
 ## True while standing still among tall weeds.
@@ -149,20 +146,20 @@ func take_damage(amount: int, source_x: float) -> void:
 ## Direct health loss, without knockback or invulnerability.
 func lose_health(amount: int) -> void:
 	Sound.play("hurt")
-	health = maxi(health - amount, 0)
-	health_changed.emit(health, max_health)
-	if health == 0:
-		died.emit()
-		respawn()
+	vitals.lose(amount)
+
+
+func _die() -> void:
+	died.emit()
+	respawn()
 
 
 func respawn() -> void:
 	global_position = _spawn_position
 	velocity = Vector2.ZERO
-	health = max_health
 	survival.recover()
 	_invulnerable_left = invulnerability_time
-	health_changed.emit(health, max_health)
+	vitals.fill()
 
 
 func collect(item: Backpack.Item, amount := 1) -> void:
@@ -186,13 +183,13 @@ func _play_steps(delta: float, was_on_floor: bool) -> void:
 func _use_items() -> void:
 	if Input.is_action_just_pressed("eat"):
 		if backpack.use(Backpack.Item.FOOD):
-			survival.eat(food_value)
+			survival.eat(vitals.food_value)
 			Sound.play("eat")
 		else:
 			noticed.emit("No queda comida")
 	if Input.is_action_just_pressed("drink"):
 		if backpack.use(Backpack.Item.WATER):
-			survival.drink(water_value)
+			survival.drink(vitals.water_value)
 			Sound.play("drink")
 		else:
 			noticed.emit("No queda agua")
@@ -273,7 +270,7 @@ func _attack() -> void:
 		_already_hit.append(body)
 		var has_machete := backpack.has(Backpack.Item.MACHETE)
 		if body is Enemy:
-			var damage := machete_damage if has_machete else attack_damage
+			var damage := vitals.machete_damage if has_machete else vitals.attack_damage
 			(body as Enemy).take_damage(damage, global_position.x)
 		elif body is Barrier:
 			var barrier := body as Barrier

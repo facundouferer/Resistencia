@@ -30,8 +30,7 @@ func interact(player: Player) -> void:
 	GameState.data.workbench = level + 1
 	GameState.data.upgrades[upgrade.stat] = int(GameState.data.upgrades.get(upgrade.stat, 0)) + 1
 	player.refresh_upgrades()
-	player.health = player.max_health
-	player.health_changed.emit(player.health, player.max_health)
+	player.vitals.fill()
 	Sound.play("tool", 0.0)
 	player.noticed.emit("Mejora lista. " + upgrade.text)
 

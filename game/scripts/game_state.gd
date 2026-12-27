@@ -41,25 +41,29 @@ func reset() -> void:
 	}
 
 
-func capture(player: Player, clock: GameClock) -> void:
+## Works with any player that carries Vitals, Survival and Backpack nodes, in 2D or 3D.
+func capture(player: Node, clock: GameClock) -> void:
 	data.day = clock.day
 	data.hour = clock.hour
-	data.health = player.health
-	data.food = player.survival.food
-	data.water = player.survival.water
-	data.energy = player.survival.energy
-	data.items = player.backpack.to_dictionary()
+	var survival: Survival = player.get_node("Survival")
+	data.health = (player.get_node("Vitals") as Vitals).health
+	data.food = survival.food
+	data.water = survival.water
+	data.energy = survival.energy
+	data.items = (player.get_node("Backpack") as Backpack).to_dictionary()
 
 
-func apply(player: Player, clock: GameClock) -> void:
+func apply(player: Node, clock: GameClock) -> void:
 	clock.day = int(data.day)
 	clock.hour = data.hour
-	player.refresh_upgrades()
-	player.health = mini(int(data.health), player.max_health)
-	player.survival.food = data.food
-	player.survival.water = data.water
-	player.survival.energy = data.energy
-	player.backpack.load_dictionary(data.items)
+	var vitals: Vitals = player.get_node("Vitals")
+	vitals.refresh_upgrades()
+	vitals.health = mini(int(data.health), vitals.max_health)
+	var survival: Survival = player.get_node("Survival")
+	survival.food = data.food
+	survival.water = data.water
+	survival.energy = data.energy
+	(player.get_node("Backpack") as Backpack).load_dictionary(data.items)
 
 
 func travel(zone: String, entry: String) -> void:
