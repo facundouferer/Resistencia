@@ -1,0 +1,26 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://3d/player/hero.gd" id="1"]
+[ext_resource type="Script" path="res://3d/player/hero_camera.gd" id="2"]
+[ext_resource type="Script" path="res://3d/visuals/person.gd" id="3"]
+
+[sub_resource type="CapsuleShape3D" id="body"]
+radius = 0.3
+height = 1.75
+
+[node name="Hero" type="CharacterBody3D"]
+collision_layer = 2
+floor_snap_length = 0.35
+script = ExtResource("1")
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.875, 0)
+shape = SubResource("body")
+
+[node name="Person" type="Node3D" parent="."]
+script = ExtResource("3")
+
+[node name="Camera" type="Camera3D" parent="." node_paths=PackedStringArray("target")]
+current = true
+script = ExtResource("2")
+target = NodePath("..")
