@@ -21,7 +21,7 @@ func interact(player: Player) -> void:
 
 
 func _finish(talk: Dictionary) -> void:
-	Missions.report("talk:" + id)
+	Missions.report("talk:" + id, talk.when.keys())
 	for mission: String in talk.get("start", []):
 		Missions.start(mission)
 

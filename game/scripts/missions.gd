@@ -82,12 +82,13 @@ func step(id: String) -> int:
 	return int(_state()[id].step) if _state().has(id) else 0
 
 
-func report(event: String) -> void:
+## `only` limits which missions listen. Empty means all of them.
+func report(event: String, only: Array = []) -> void:
 	for id: String in ALL:
 		if ALL[id].get("auto", false) and not status(id) and ALL[id].steps[0].event == event:
 			start(id)
 	for id: String in ALL:
-		if status(id) == ACTIVE and ALL[id].steps[step(id)].event == event:
+		if (only.is_empty() or id in only) and status(id) == ACTIVE and ALL[id].steps[step(id)].event == event:
 			_advance(id)
 
 
