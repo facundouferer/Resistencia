@@ -27,7 +27,10 @@ func _init() -> void:
 	environment.volumetric_fog_density = 0.012
 	environment.volumetric_fog_length = 48.0
 	_light.shadow_enabled = true
-	_light.directional_shadow_max_distance = 60.0
+	# Two maps are enough: the first one covers all that the camera of the game usually sees.
+	_light.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
+	_light.directional_shadow_split_1 = 0.5
+	_light.directional_shadow_max_distance = 40.0
 	_light.rotation = Vector3(-0.95, 0.65, 0)
 	add_child(_light)
 	show_daylight(0.0)

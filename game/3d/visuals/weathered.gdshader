@@ -1,24 +1,11 @@
 shader_type spatial;
-// Old, damp plaster: stains, bare bricks, moss near the ground. World space, so no textures are needed.
+// Old, damp plaster: stains, bare bricks, moss near the ground, in world space.
+#include "noise.gdshaderinc"
 
 uniform vec3 paint : source_color = vec3(0.5);
 
 varying vec3 world;
 varying vec3 side;
-
-float hash(vec2 p) {
-	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
-}
-
-float noise(vec2 p) {
-	vec2 i = floor(p);
-	vec2 f = smoothstep(0.0, 1.0, fract(p));
-	return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y);
-}
-
-float layers(vec2 p) {
-	return noise(p) * 0.5 + noise(p * 2.1 + 7.0) * 0.27 + noise(p * 4.3 + 3.0) * 0.15 + noise(p * 9.1) * 0.08;
-}
 
 void vertex() {
 	world = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;

@@ -1,5 +1,6 @@
 shader_type spatial;
 // Wet paving with moss and puddles, in world space so every piece of ground matches.
+#include "res://3d/visuals/noise.gdshaderinc"
 
 uniform vec3 stone : source_color = vec3(0.30, 0.29, 0.31);
 uniform vec3 moss : source_color = vec3(0.13, 0.25, 0.13);
@@ -8,16 +9,6 @@ uniform vec3 sky : source_color = vec3(0.30, 0.42, 0.62);
 uniform float puddles : hint_range(0.0, 1.0) = 0.47;
 
 varying vec3 world;
-
-float hash(vec2 p) {
-	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
-}
-
-float noise(vec2 p) {
-	vec2 i = floor(p);
-	vec2 f = smoothstep(0.0, 1.0, fract(p));
-	return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y);
-}
 
 void vertex() {
 	world = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;

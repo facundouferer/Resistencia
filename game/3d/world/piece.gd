@@ -19,11 +19,7 @@ func _ready() -> void:
 		add_to_group("buildings")
 	else:
 		add_to_group("floors")
-		var paving := ShaderMaterial.new()
-		paving.shader = Ground.PAVING
-		paving.set_shader_parameter("puddles", 0.2)
-		paving.set_shader_parameter("stone", color)
-		Shapes.box(self, Vector3(size.x, 0.04, size.z), Vector3(0, size.y - 0.015, 0), color).material_override = paving
+		Shapes.box(self, Vector3(size.x, 0.04, size.z), Vector3(0, size.y - 0.015, 0), color).material_override = Ground.pave(color, 0.2)
 	if windows:
 		_open_windows()
 

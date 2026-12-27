@@ -27,6 +27,9 @@ const SHADER := preload("res://3d/visuals/person.gdshader")
 const GRIP := Transform3D(Vector3(0, -1, 0), Vector3(-0.35, 0, -0.94), Vector3(0.94, 0, -0.35), Vector3(0.08, 0.03, 0))
 ## Height of the toes, over the ground, up to which a foot carries weight.
 const PLANTED := 0.012
+## Metres from the camera where nobody can be seen, so the body stays still. The camera of the game
+## goes 16 metres away, and the top of its picture shows the ground at 24.
+const UNSEEN := 32.0
 const GAITS := ["idle", "walk", "run", "sprint"]
 
 static var _libraries := {}
@@ -77,6 +80,9 @@ func hold(item: Node3D) -> void:
 
 ## Moves the body. `speed` is metres per second along the way it faces.
 func advance(speed: float, delta: float) -> void:
+	var camera := get_viewport().get_camera_3d()
+	if camera and camera.global_position.distance_to(global_position) > UNSEEN:
+		return
 	var pace := absf(speed) / _size
 	_tree.set("parameters/move/blend_position", pace)
 	_tree.set("parameters/pace/scale", _rate(pace) * signf(speed) if pace > 0.05 else 1.0)

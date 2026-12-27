@@ -40,6 +40,8 @@ var _target_wait := 0.0
 ## Moves without turning, to step back while looking at the hero.
 var _keeps_facing := false
 var _path := NavigationAgent3D.new()
+## Where the path being followed ends.
+var _path_goal := Vector3.INF
 
 @onready var person: Person = $Person
 @onready var _home := global_position
@@ -244,7 +246,10 @@ func _gap(hero: Hero) -> float:
 
 ## Direction around the walls. Goes straight when there is no path.
 func _way_to(goal: Vector3) -> Vector3:
-	_path.target_position = goal
+	# Asking for a path is expensive, so it is done again only when the goal moves.
+	if goal.distance_to(_path_goal) > 0.4:
+		_path_goal = goal
+		_path.target_position = goal
 	var next := _path.get_next_path_position()
 	if next.distance_to(global_position) < 0.2:
 		next = goal

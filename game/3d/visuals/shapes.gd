@@ -2,6 +2,9 @@ class_name Shapes
 extends RefCounted
 ## Builds the simple low-poly pieces of the provisional art. Materials are shared by colour.
 
+## Every shader that includes noise.gdshaderinc needs it as "stains".
+const STAINS := preload("res://3d/visuals/noise.png")
+
 static var _materials := {}
 static var _meshes := {}
 
@@ -32,6 +35,7 @@ static func wall(piece: MeshInstance3D, color: Color) -> MeshInstance3D:
 		var made := ShaderMaterial.new()
 		made.shader = preload("res://3d/visuals/weathered.gdshader")
 		made.set_shader_parameter("paint", color)
+		made.set_shader_parameter("stains", STAINS)
 		_materials[key] = made
 	piece.material_override = _materials[key]
 	return piece

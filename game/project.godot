@@ -20,6 +20,15 @@ window/size/viewport_height=720
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
 
+[importer_defaults]
+
+texture={
+&"compress/high_quality": true,
+&"compress/mode": 2,
+&"mipmaps/generate": true,
+&"process/size_limit": 1024
+}
+
 [layer_names]
 
 2d_physics/layer_1="world"
