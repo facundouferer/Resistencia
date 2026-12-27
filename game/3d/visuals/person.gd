@@ -78,10 +78,11 @@ func hold(item: Node3D) -> void:
 		item.transform = GRIP
 
 
-## Moves the body. `speed` is metres per second along the way it faces.
-func advance(speed: float, delta: float) -> void:
+## Moves the body. `speed` is metres per second along the way it faces. `always` is for whoever
+## advances only once and cannot wait for the camera to come near.
+func advance(speed: float, delta: float, always := false) -> void:
 	var camera := get_viewport().get_camera_3d()
-	if camera and camera.global_position.distance_to(global_position) > UNSEEN:
+	if not always and camera and camera.global_position.distance_to(global_position) > UNSEEN:
 		return
 	var pace := absf(speed) / _size
 	_tree.set("parameters/move/blend_position", pace)
@@ -97,6 +98,11 @@ func play(action: StringName, seconds := 0.0) -> void:
 	_clip.timeline_length = data[2] - data[1]
 	_tree.set("parameters/speed/scale", data[3] if data[3] else (data[2] - data[1]) / seconds)
 	_tree.set("parameters/act/request", AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE)
+
+
+## The pose the body is really in, which changes only when it advances.
+func shown_pose() -> StringName:
+	return _tree.get("parameters/pose/current_state")
 
 
 ## Holds a pose of POSES until it is set to "".

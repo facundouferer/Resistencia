@@ -17,6 +17,7 @@ func _all() -> void:
 	await _test("the outpost can be crossed without being seen", _sneak, STREET)
 	await _test("the map opens the toll and the way back", _map_opens, STREET)
 	await _test("the three children are freed on foot", _children, STREET)
+	await _test("captives look tied even when they start far away", _tied, STREET)
 	await _test("children are moved after the deadline", _deadline, STREET)
 	await _test("the shield stops blows from the front only", _shield, STREET)
 	await _test("thrown stones hit whoever stays, and hardly whoever moves", _stones, STREET)
@@ -36,6 +37,17 @@ func _all() -> void:
 	await _test("the basement drains after the filter is delivered", _drained, STREET)
 	await _test("nobody leaves the map beside the plaza", _no_slot, STREET)
 	await _test("the whole chapter in one game", _whole, STREET)
+
+
+func _tied() -> bool:
+	var found := 0
+	for child in _scene.find_children("*", "", true, false):
+		if child is Person and child.get_parent() is CaptivePoint:
+			found += 1
+			if (child as Person).shown_pose() != &"tied":
+				print("  not tied: ", child.get_path())
+				return false
+	return found == 6
 
 
 func _thing(path: String) -> Node3D:

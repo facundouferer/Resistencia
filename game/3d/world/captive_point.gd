@@ -35,5 +35,5 @@ func _build() -> void:
 	add_child(child)
 	child.dress(look, {"clothes": clothes}, 0.6)
 	child.set_pose(&"tied")
-	child.advance(0.0, 1.0)
+	child.advance(0.0, 1.0, true)
 	_show_mark(1.6)
