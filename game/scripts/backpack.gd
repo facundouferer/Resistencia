@@ -4,9 +4,9 @@ extends Node
 
 signal changed
 
-enum Item { FOOD, WATER, MACHETE, HOOK, CROWBAR, SCRAP, FILTER, PART }
+enum Item { FOOD, WATER, MACHETE, HOOK, CROWBAR, SCRAP, FILTER, PART, BOAT }
 
-const TOOLS := [Item.MACHETE, Item.HOOK, Item.CROWBAR]
+const TOOLS := [Item.MACHETE, Item.HOOK, Item.CROWBAR, Item.BOAT]
 const NAMES := {
 	Item.FOOD: "Comida",
 	Item.WATER: "Agua",
@@ -16,6 +16,7 @@ const NAMES := {
 	Item.SCRAP: "Chatarra",
 	Item.FILTER: "Filtro",
 	Item.PART: "Repuesto",
+	Item.BOAT: "Bote",
 }
 
 var _amounts := {}

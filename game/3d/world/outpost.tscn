@@ -1,0 +1,503 @@
+[gd_scene load_steps=15 format=3]
+
+[ext_resource type="Script" path="res://3d/world/ground.gd" id="ground"]
+[ext_resource type="Script" path="res://3d/world/piece.gd" id="piece"]
+[ext_resource type="Script" path="res://3d/world/gate.gd" id="gate"]
+[ext_resource type="Resource" path="res://3d/data/back_exit.tres" id="d_back"]
+[ext_resource type="Script" path="res://3d/world/note_point.gd" id="note"]
+[ext_resource type="PackedScene" path="res://3d/enemies/guard_3d.tscn" id="guard"]
+[ext_resource type="Script" path="res://3d/world/hideout.gd" id="weeds"]
+[ext_resource type="Script" path="res://3d/world/captive_point.gd" id="captive"]
+[ext_resource type="Script" path="res://3d/world/item_drop.gd" id="item"]
+[ext_resource type="Script" path="res://3d/world/prop.gd" id="prop"]
+[ext_resource type="Script" path="res://3d/world/lamp.gd" id="lamp"]
+[ext_resource type="Script" path="res://3d/world/plant.gd" id="plant"]
+[ext_resource type="Script" path="res://3d/world/grass.gd" id="grass"]
+[ext_resource type="Script" path="res://3d/world/district.gd" id="district"]
+
+[node name="Outpost" type="Node3D"]
+script = ExtResource("district")
+id = "outpost"
+title = "Puesto de Los Lapachos"
+area = Rect2(-4, -62, 67, 62)
+music = "camp"
+
+[node name="Ground1" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 29.5, 0, -31)
+script = ExtResource("ground")
+size = Vector2(67, 62)
+stone = Color(0.353, 0.29, 0.235, 1)
+puddles = 0.4
+is_dirt = true
+
+[node name="Start" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, -4)
+
+[node name="Piece1" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 33.6, 0, -0.4)
+script = ExtResource("piece")
+size = Vector3(58.8, 1.2, 0.25)
+color = Color(0.357, 0.275, 0.212, 1)
+
+[node name="Piece2" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -3.9, 0, -31)
+script = ExtResource("piece")
+size = Vector3(0.25, 3, 62)
+color = Color(0.357, 0.275, 0.212, 1)
+
+[node name="Piece3" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 62.9, 0, -31)
+script = ExtResource("piece")
+size = Vector3(0.25, 2.6, 62)
+color = Color(0.357, 0.275, 0.212, 1)
+
+[node name="Piece4" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 29.5, 0, -61.9)
+script = ExtResource("piece")
+size = Vector3(67, 3.2, 0.25)
+color = Color(0.357, 0.275, 0.212, 1)
+
+[node name="Piece5" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 28.95, 0, -9.6)
+script = ExtResource("piece")
+size = Vector3(49.9, 2.2, 0.25)
+color = Color(0.357, 0.275, 0.212, 1)
+
+[node name="Piece6" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 60.55, 0, -9.6)
+script = ExtResource("piece")
+size = Vector3(4.9, 2.2, 0.25)
+color = Color(0.357, 0.275, 0.212, 1)
+
+[node name="Piece7" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 4, 0, -8.8)
+script = ExtResource("piece")
+size = Vector3(0.25, 2.2, 1.6)
+color = Color(0.357, 0.275, 0.212, 1)
+
+[node name="BackExit" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 56, 0, -9.6)
+script = ExtResource("gate")
+data = ExtResource("d_back")
+width = 4
+height = 2.6
+
+[node name="Note1" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 2.6, 0, -7)
+script = ExtResource("note")
+prompt = "Leer"
+text = "Orden de guardia: de noche nadie ve a más de diez pasos. Prohibido cortar los yuyos."
+
+[node name="Guard1" parent="." instance=ExtResource("guard")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 6, 0.05, -19)
+patrol = Vector3(13, 0, 0)
+
+[node name="Guard2" parent="." instance=ExtResource("guard")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 9, 0.05, -46)
+patrol = Vector3(0, 0, -10)
+
+[node name="Guard3" parent="." instance=ExtResource("guard")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 25, 0.05, -30)
+patrol = Vector3(12, 0, 0)
+
+[node name="Guard4" parent="." instance=ExtResource("guard")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 26, 0.05, -56)
+patrol = Vector3(14, 0, 0)
+
+[node name="Guard5" parent="." instance=ExtResource("guard")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 48, 0.05, -18)
+patrol = Vector3(0, 0, -14)
+
+[node name="Guard6" parent="." instance=ExtResource("guard")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 54, 0.05, -46)
+patrol = Vector3(-10, 0, 0)
+
+[node name="Weeds1" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0, -25)
+script = ExtResource("weeds")
+size = Vector2(5, 4)
+
+[node name="Weeds2" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 15, 0, -25)
+script = ExtResource("weeds")
+size = Vector2(5, 4)
+
+[node name="Weeds3" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 19, 0, -43)
+script = ExtResource("weeds")
+size = Vector2(5, 4)
+
+[node name="Weeds4" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 36, 0, -20)
+script = ExtResource("weeds")
+size = Vector2(5, 4)
+
+[node name="Weeds5" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 43, 0, -38)
+script = ExtResource("weeds")
+size = Vector2(5, 4)
+
+[node name="Weeds6" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 57, 0, -36)
+script = ExtResource("weeds")
+size = Vector2(5, 4)
+
+[node name="Captive1" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 34, 0, -42)
+script = ExtResource("captive")
+prompt = "Liberar"
+
+[node name="Piece8" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 34, 0, -44)
+script = ExtResource("piece")
+size = Vector3(5, 1.8, 0.25)
+color = Color(0.357, 0.275, 0.212, 1)
+
+[node name="Piece9" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 31.5, 0, -42.25)
+script = ExtResource("piece")
+size = Vector3(0.25, 1.8, 3.5)
+color = Color(0.357, 0.275, 0.212, 1)
+
+[node name="Pickup1" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 22, 0, -50)
+script = ExtResource("item")
+item = 0
+amount = 1
+
+[node name="Pickup2" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 30, 0, -24)
+script = ExtResource("item")
+item = 1
+amount = 1
+
+[node name="Scrap1" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 3, 0, -57)
+script = ExtResource("item")
+item = 5
+amount = 6
+
+[node name="Scrap2" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 59, 0, -25)
+script = ExtResource("item")
+item = 5
+amount = 6
+
+[node name="Map" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 56, 0, -56)
+script = ExtResource("note")
+look = "map"
+event = "map"
+needs_calm = true
+prompt = "Robar el mapa"
+text = "El mapa del peaje. Están marcados los cambios de guardia."
+
+[node name="Piece10" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 16, 0, -34)
+script = ExtResource("piece")
+size = Vector3(12, 2, 0.25)
+color = Color(0.357, 0.275, 0.212, 1)
+
+[node name="Piece11" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 34, 0, -36)
+script = ExtResource("piece")
+size = Vector3(12, 2, 0.25)
+color = Color(0.357, 0.275, 0.212, 1)
+
+[node name="Piece12" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 40, 0, -30.5)
+script = ExtResource("piece")
+size = Vector3(0.25, 2, 11)
+color = Color(0.357, 0.275, 0.212, 1)
+
+[node name="Piece13" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 14, 0, -54)
+script = ExtResource("piece")
+size = Vector3(0.25, 2, 8)
+color = Color(0.357, 0.275, 0.212, 1)
+
+[node name="Piece14" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 46, 0, -54)
+script = ExtResource("piece")
+size = Vector3(0.25, 2, 8)
+color = Color(0.357, 0.275, 0.212, 1)
+
+[node name="Piece15" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 24, 0, -16)
+script = ExtResource("piece")
+size = Vector3(0.25, 2, 8)
+color = Color(0.357, 0.275, 0.212, 1)
+
+[node name="Piece16" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 56.5, 0, -26)
+script = ExtResource("piece")
+size = Vector3(11, 2, 0.25)
+color = Color(0.357, 0.275, 0.212, 1)
+
+[node name="Piece17" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 34, 0, -48)
+script = ExtResource("piece")
+size = Vector3(12, 2, 0.25)
+color = Color(0.357, 0.275, 0.212, 1)
+
+[node name="Prop1" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 10, 0, -29)
+script = ExtResource("prop")
+kind = "tent"
+color = Color(0.431, 0.184, 0.29, 1)
+
+[node name="Prop2" type="StaticBody3D" parent="."]
+transform = Transform3D(0.866, 0, 0.5, 0, 1, 0, -0.5, 0, 0.866, 17, 0, -55)
+script = ExtResource("prop")
+kind = "tent"
+color = Color(0.522, 0.314, 0.416, 1)
+
+[node name="Prop3" type="StaticBody3D" parent="."]
+transform = Transform3D(0.9397, 0, -0.342, 0, 1, 0, 0.342, 0, 0.9397, 32, 0, -15)
+script = ExtResource("prop")
+kind = "tent"
+color = Color(0.353, 0.145, 0.251, 1)
+
+[node name="Prop4" type="StaticBody3D" parent="."]
+transform = Transform3D(0.9659, 0, 0.2588, 0, 1, 0, -0.2588, 0, 0.9659, 45, 0, -30)
+script = ExtResource("prop")
+kind = "tent"
+color = Color(0.431, 0.184, 0.29, 1)
+
+[node name="Prop5" type="StaticBody3D" parent="."]
+transform = Transform3D(0.9848, 0, -0.1736, 0, 1, 0, 0.1736, 0, 0.9848, 38, 0, -53)
+script = ExtResource("prop")
+kind = "tent"
+color = Color(0.522, 0.314, 0.416, 1)
+
+[node name="Prop6" type="StaticBody3D" parent="."]
+transform = Transform3D(0.9397, 0, 0.342, 0, 1, 0, -0.342, 0, 0.9397, 52, 0, -14)
+script = ExtResource("prop")
+kind = "tent"
+color = Color(0.541, 0.29, 0.4, 1)
+
+[node name="Prop7" type="StaticBody3D" parent="."]
+transform = Transform3D(0.9848, 0, 0.1736, 0, 1, 0, -0.1736, 0, 0.9848, 4, 0, -38)
+script = ExtResource("prop")
+kind = "tent"
+color = Color(0.353, 0.145, 0.251, 1)
+
+[node name="Prop8" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 59, 0, -50)
+script = ExtResource("prop")
+kind = "tent"
+color = Color(0.431, 0.184, 0.29, 1)
+
+[node name="Prop9" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 14, 0, -17)
+script = ExtResource("prop")
+kind = "fire"
+
+[node name="Lamp1" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 14, 0, -17)
+script = ExtResource("lamp")
+has_post = false
+height = 1.6
+energy = 5
+reach = 10
+color = Color(1, 0.541, 0.227, 1)
+casts_shadow = true
+
+[node name="Prop10" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 30, 0, -32.5)
+script = ExtResource("prop")
+kind = "fire"
+
+[node name="Lamp2" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 30, 0, -32.5)
+script = ExtResource("lamp")
+has_post = false
+height = 1.6
+energy = 5
+reach = 10
+color = Color(1, 0.541, 0.227, 1)
+casts_shadow = true
+
+[node name="Prop11" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 21, 0, -39)
+script = ExtResource("prop")
+kind = "fire"
+
+[node name="Lamp3" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 21, 0, -39)
+script = ExtResource("lamp")
+has_post = false
+height = 1.6
+energy = 5
+reach = 10
+color = Color(1, 0.541, 0.227, 1)
+casts_shadow = false
+
+[node name="Prop12" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 50, 0, -52)
+script = ExtResource("prop")
+kind = "fire"
+
+[node name="Lamp4" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 50, 0, -52)
+script = ExtResource("lamp")
+has_post = false
+height = 1.6
+energy = 5
+reach = 10
+color = Color(1, 0.541, 0.227, 1)
+casts_shadow = false
+
+[node name="Prop13" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 42, 0, -16)
+script = ExtResource("prop")
+kind = "fire"
+
+[node name="Lamp5" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 42, 0, -16)
+script = ExtResource("lamp")
+has_post = false
+height = 1.6
+energy = 5
+reach = 10
+color = Color(1, 0.541, 0.227, 1)
+casts_shadow = false
+
+[node name="Prop14" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -3.2, 0, -0.8)
+script = ExtResource("prop")
+kind = "banner"
+
+[node name="Prop15" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 2.9, 0, -0.8)
+script = ExtResource("prop")
+kind = "banner"
+
+[node name="Prop16" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 25, 0, -13)
+script = ExtResource("prop")
+kind = "banner"
+
+[node name="Prop17" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 47, 0, -49)
+script = ExtResource("prop")
+kind = "banner"
+
+[node name="Prop18" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 53, 0, -57)
+script = ExtResource("prop")
+kind = "banner"
+
+[node name="Prop19" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 20, 0, -33)
+script = ExtResource("prop")
+kind = "banner"
+
+[node name="Prop20" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 20, 0, -15)
+script = ExtResource("prop")
+kind = "crates"
+
+[node name="Prop21" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 6, 0, -32)
+script = ExtResource("prop")
+kind = "crates"
+
+[node name="Prop22" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 26, 0, -40)
+script = ExtResource("prop")
+kind = "crates"
+
+[node name="Prop23" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 36, 0, -28)
+script = ExtResource("prop")
+kind = "crates"
+
+[node name="Prop24" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 50, 0, -33)
+script = ExtResource("prop")
+kind = "crates"
+
+[node name="Prop25" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 32, 0, -58)
+script = ExtResource("prop")
+kind = "crates"
+
+[node name="Prop26" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 10, 0, -58)
+script = ExtResource("prop")
+kind = "crates"
+
+[node name="Prop27" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 60, 0, -15)
+script = ExtResource("prop")
+kind = "crates"
+
+[node name="Plant1" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0, -50)
+script = ExtResource("plant")
+kind = "tree"
+height = 5
+
+[node name="Plant2" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 24, 0, -46)
+script = ExtResource("plant")
+kind = "palm"
+height = 5
+
+[node name="Plant3" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 39, 0, -13)
+script = ExtResource("plant")
+kind = "tree"
+height = 5
+
+[node name="Plant4" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 60, 0, -42)
+script = ExtResource("plant")
+kind = "palm"
+height = 5
+
+[node name="Plant5" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 47, 0, -42)
+script = ExtResource("plant")
+kind = "tree"
+height = 5
+
+[node name="Plant6" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 12, 0, -41)
+script = ExtResource("plant")
+kind = "palm"
+height = 5
+
+[node name="Grass1" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 28, 0, -20)
+script = ExtResource("grass")
+area = Vector2(30, 8)
+tufts = 150
+
+[node name="Grass2" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 10, 0, -54)
+script = ExtResource("grass")
+area = Vector2(18, 8)
+tufts = 150
+
+[node name="Grass3" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 44, 0, -55)
+script = ExtResource("grass")
+area = Vector2(24, 6)
+tufts = 150
+
+[node name="Grass4" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 32, 0, -4.5)
+script = ExtResource("grass")
+area = Vector2(50, 5)
+tufts = 150
+
+[node name="Lamp6" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0, 1)
+script = ExtResource("lamp")
+has_post = false
+height = 3
+energy = 5
+reach = 9
+color = Color(1, 0.706, 0.369, 1)

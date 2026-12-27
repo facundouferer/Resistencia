@@ -2,7 +2,7 @@ extends Node
 ## Plays the 3D game with simulated input. Run with:
 ##   godot --headless --fixed-fps 60 --path game res://tests/test_3d.tscn
 
-const STREET := "res://3d/world/street.tscn"
+const STREET := "res://3d/world/city.tscn"
 const YARD := "res://3d/world/test_yard.tscn"
 const ACTIONS := ["walk_left", "walk_right", "walk_forward", "walk_back", "walk_slow", "dodge", "attack", "interact", "eat", "drink"]
 
@@ -23,7 +23,14 @@ func _ready() -> void:
 		if argument.contains("/"):
 			_part = int(argument.get_slice("/", 0)) - 1
 			_parts = int(argument.get_slice("/", 1))
-	GameState.save_path = "user://test_save_3d_%d.json" % _part
+	GameState.save_path = "user://test_save_%s_%d.json" % [name, _part]
+	await _all()
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(GameState.save_path))
+	print("FAILED: %d" % _failures if _failures else "ALL TESTS PASSED")
+	get_tree().quit(1 if _failures else 0)
+
+
+func _all() -> void:
 	await _test("walks the same speed in every direction", _same_speed)
 	await _test("half a stick walks slower", _analog)
 	await _test("moves relative to the camera", _relative_to_camera)
@@ -44,7 +51,7 @@ func _ready() -> void:
 	await _test("the machete hits harder", _machete, STREET)
 	await _test("vines need the machete", _vines, STREET)
 	await _test("the shutter only opens from the alley", _shutter, STREET)
-	await _test("the exit stays closed", _exit, STREET)
+	await _test("the plaza is reached walking from the street", _exit, STREET)
 	await _test("eating and drinking use the backpack", _eat, STREET)
 	await _test("needs grow, and starving hurts", _needs, STREET)
 	await _test("sleeping passes the night, saves and brings raiders back", _sleep, STREET)
@@ -71,9 +78,6 @@ func _ready() -> void:
 	await _test("dying returns to the shelter with progress", _death, STREET)
 	await _test("a 2D save is converted without touching it", _old_save, STREET)
 	await _test("the whole street can be walked", _walkthrough, STREET)
-	DirAccess.remove_absolute(ProjectSettings.globalize_path(GameState.save_path))
-	print("FAILED: %d" % _failures if _failures else "ALL TESTS PASSED")
-	get_tree().quit(1 if _failures else 0)
 
 
 func _test(title: String, body: Callable, scene := YARD) -> void:
@@ -157,11 +161,9 @@ func _gap(to: Vector3) -> float:
 
 ## Leaves a single raider, standing still at `at` with the hero in front.
 func _duel(gap: float) -> Raider:
-	var raider: Raider = null
+	var raider: Raider = _scene.get_node("Street/Raider1")
 	for other: Raider in get_tree().get_nodes_in_group("raiders"):
-		if raider == null:
-			raider = other
-		else:
+		if other != raider:
 			other.free()
 	raider.global_position = Vector3(22, 0.05, 5)
 	raider.velocity = Vector3.ZERO
@@ -412,7 +414,7 @@ func _click_ground() -> bool:
 
 func _click_around() -> bool:
 	_no_raiders()
-	var machete: Vector3 = _scene.get_node("Machete").global_position
+	var machete: Vector3 = _scene.get_node("Street/Machete").global_position
 	HeroCamera.chosen = 16.0
 	await _place(Vector3(machete.x - 3.0, 0.05, 1.5))
 	await _frames(60)
@@ -443,7 +445,7 @@ func _click_enemy() -> bool:
 
 func _click_vines() -> bool:
 	_no_raiders()
-	var vines: Gate = _scene.get_node("Vines")
+	var vines: Gate = _scene.get_node("Street/Vines")
 	_hero.collect(Backpack.Item.MACHETE)
 	await _place(vines.global_position + Vector3(-3.5, 0.05, 0))
 	await _mouse(MOUSE_BUTTON_LEFT, vines.global_position + Vector3(0, 1.2, 0))
@@ -453,7 +455,7 @@ func _click_vines() -> bool:
 
 func _click_gate() -> bool:
 	_no_raiders()
-	var gate: Gate = _scene.get_node("PlazaExit")
+	var gate: Gate = _scene.get_node("Plaza/TollGate")
 	await _place(gate.global_position + Vector3(-2.5, 0.05, 0))
 	await _mouse(MOUSE_BUTTON_LEFT, gate.global_position + Vector3(2.0, 0, 0))
 	await _frames(150)
@@ -461,7 +463,7 @@ func _click_gate() -> bool:
 
 
 func _click_use() -> bool:
-	await _place(_scene.get_node("Captive1").global_position + Vector3(0, 0.05, 0.9))
+	await _place(_scene.get_node("Street/Captive1").global_position + Vector3(0, 0.05, 0.9))
 	await _mouse(MOUSE_BUTTON_RIGHT, _hero.global_position)
 	return int(GameState.data.freed) == 1
 
@@ -503,7 +505,7 @@ func _zoom() -> bool:
 
 func _tito() -> bool:
 	_no_raiders()
-	var tito: SurvivorPoint = _scene.get_node("Tito")
+	var tito: SurvivorPoint = _scene.get_node("Street/Tito")
 	var hud: Node = _scene.get_node("HUD")
 	await _place(tito.global_position + Vector3(0, 0.05, 1.2))
 	var called := tito.has_news() and _hero.nearby_usable() == tito
@@ -594,7 +596,7 @@ func _creator() -> bool:
 	creator.get_node("Options/Start").pressed.emit()
 	GameState.scene_changer = changer
 	creator.free()
-	return int(GameState.data.look.body) == 1 and int(GameState.data.look.hair) == 1 and GameState.data.bound and asked[0] == STREET
+	return int(GameState.data.look.body) == 1 and int(GameState.data.look.hair) == 1 and GameState.story == "intro" and asked[0] == Save3D.STORY
 
 
 func _no_raiders() -> void:
@@ -603,7 +605,7 @@ func _no_raiders() -> void:
 
 
 func _vines() -> bool:
-	var vines: Gate = _scene.get_node("Vines")
+	var vines: Gate = _scene.get_node("Street/Vines")
 	await _place(vines.global_position + Vector3(-1.2, 0.05, 0))
 	_hero.facing = Vector3.RIGHT
 	await _blow()
@@ -613,11 +615,11 @@ func _vines() -> bool:
 	if not held or not vines.is_open:
 		return false
 	await _reopen()
-	return (_scene.get_node("Vines") as Gate).is_open
+	return (_scene.get_node("Street/Vines") as Gate).is_open
 
 
 func _shutter() -> bool:
-	var shutter: Gate = _scene.get_node("Shutter")
+	var shutter: Gate = _scene.get_node("Street/Shutter")
 	await _place(shutter.global_position + Vector3(0, 0.05, 1.2))
 	await _tap("interact")
 	var held := not shutter.is_open
@@ -627,12 +629,10 @@ func _shutter() -> bool:
 
 
 func _exit() -> bool:
-	var exit: Gate = _scene.get_node("PlazaExit")
-	await _place(exit.global_position + Vector3(-1.3, 0.05, 0))
-	_hero.collect(Backpack.Item.MACHETE)
-	await _tap("interact")
-	await _blow()
-	return not exit.is_open
+	_no_raiders()
+	await _place(Vector3(88, 0.05, 6))
+	var before: String = _scene.district.id
+	return before == "street" and await _go([Vector2(106, 6)]) and _scene.district.id == "plaza"
 
 
 func _eat() -> bool:
@@ -662,7 +662,7 @@ func _sleep() -> bool:
 	raider.take_damage(99, _hero.global_position)
 	await _frames(5)
 	_hero.survival.energy = 20.0
-	await _place(_scene.get_node("Shelter").global_position + Vector3(0, 0.05, 1.0))
+	await _place(_scene.get_node("Street/Shelter").global_position + Vector3(0, 0.05, 1.0))
 	await _tap("interact")
 	return _clock().day == 2 and _hero.survival.energy > 99.0 and GameState.has_save() and not raider.is_down()
 
@@ -683,27 +683,27 @@ func _map() -> bool:
 	await _frames(20)
 	var view: Control = _scene.map_view
 	await _tap("map")
-	return near and not far and explored.has_seen(Vector3(80, 0, 5)) and view.visible and view.size.x > 1000.0 and get_tree().get_nodes_in_group("shelters").size() == 1
+	return near and not far and explored.has_seen(Vector3(80, 0, 5)) and view.visible and view.size.x > 1000.0 and get_tree().get_nodes_in_group("shelters").size() == 3
 
 
 func _tracks() -> bool:
 	for title: String in ["Track1", "Track2", "Track3"]:
-		await _place((_scene.get_node(title) as Node3D).global_position + Vector3(0, 0.05, 0.6))
+		await _place((_scene.get_node("Street/" + title) as Node3D).global_position + Vector3(0, 0.05, 0.6))
 		await _tap("interact")
-	return Missions.step("trail") == 1 and _scene.get_node_or_null("Track1") == null
+	return Missions.step("trail") == 1 and _scene.get_node_or_null("Street/Track1") == null
 
 
 func _captive() -> bool:
-	await _place(_scene.get_node("Captive1").global_position + Vector3(0, 0.05, 0.9))
+	await _place(_scene.get_node("Street/Captive1").global_position + Vector3(0, 0.05, 0.9))
 	await _tap("interact")
 	await _reopen()
-	return int(GameState.data.freed) == 1 and _scene.get_node_or_null("Captive1") == null
+	return int(GameState.data.freed) == 1 and _scene.get_node_or_null("Street/Captive1") == null
 
 
 func _save() -> bool:
-	await _place(_scene.get_node("Machete").global_position)
+	await _place(_scene.get_node("Street/Machete").global_position)
 	_hero.survival.energy = 20.0
-	await _place(_scene.get_node("Shelter").global_position + Vector3(0, 0.05, 1.0))
+	await _place(_scene.get_node("Street/Shelter").global_position + Vector3(0, 0.05, 1.0))
 	await _tap("interact")
 	GameState.reset()
 	if not GameState.load_game():
@@ -711,7 +711,7 @@ func _save() -> bool:
 	await _reopen()
 	return (
 		_hero.backpack.has(Backpack.Item.MACHETE)
-		and _scene.get_node_or_null("Machete") == null
+		and _scene.get_node_or_null("Street/Machete") == null
 		and _clock().day == 2
 		and _scene.explored.has_seen(Vector3(37, 0, -4))
 	)
@@ -722,7 +722,7 @@ func _death() -> bool:
 	await _place(Vector3(66, 0.05, 5))
 	_hero.vitals.lose(99)
 	await _frames(100)
-	var home: Vector3 = _scene.get_node("Shelter").global_position
+	var home: Vector3 = _scene.get_node("Street").entrance()
 	return _hero.global_position.distance_to(home) < 4.0 and _hero.vitals.health == _hero.vitals.max_health and _hero.backpack.has(Backpack.Item.MACHETE)
 
 
@@ -744,7 +744,7 @@ func _old_save() -> bool:
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 	return (
 		imported and kept and _clock().day == 2 and _hero.backpack.has(Backpack.Item.MACHETE)
-		and _scene.get_node_or_null("Machete") == null and (_scene.get_node("Vines") as Gate).is_open
+		and _scene.get_node_or_null("Street/Machete") == null and (_scene.get_node("Street/Vines") as Gate).is_open
 	)
 
 
@@ -777,7 +777,7 @@ func _walkthrough() -> bool:
 	var start := Engine.get_physics_frames()
 	if not await _go([Vector2(8, 3), Vector2(17, 5), Vector2(37, 3), Vector2(37, -4)]):
 		return false
-	var machete: Node3D = _scene.get_node("Machete")
+	var machete: Node3D = _scene.get_node("Street/Machete")
 	if not await _go([Vector2(machete.global_position.x, machete.global_position.z)]):
 		return false
 	if not _hero.backpack.has(Backpack.Item.MACHETE):

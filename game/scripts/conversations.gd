@@ -111,6 +111,10 @@ const ALL := {
 }
 
 
+## Advice that changes in the 3D game, where nobody jumps.
+const IN_3D := {"Al del escudo no le pegues de frente. Saltalo.": "Al del escudo no le pegues de frente. Buscale la espalda."}
+
+
 static func find(npc: String) -> Dictionary:
 	for entry: Dictionary in ALL[npc]:
 		if entry.when.keys().all(func(id: String) -> bool: return _holds(id, entry.when[id])):

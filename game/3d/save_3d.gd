@@ -4,8 +4,9 @@ extends RefCounted
 
 const OLD := "user://save.json"
 const PATH := "user://save_3d.json"
-const VERSION := 2
-const START := "res://3d/world/street.tscn"
+const VERSION := 3
+const START := "res://3d/world/city.tscn"
+const STORY := "res://3d/story_3d.tscn"
 const OLD_ZONES := "res://scenes/zones/"
 
 
@@ -18,6 +19,12 @@ static func use() -> void:
 static func release() -> void:
 	if GameState.save_path == PATH:
 		GameState.save_path = OLD
+
+
+## Plays a cutscene of the 3D game.
+static func tell_story(id: String) -> void:
+	GameState.story = id
+	GameState.go_to(STORY)
 
 
 ## Loads a save of the 2D game into memory. The original file is only read.

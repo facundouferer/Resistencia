@@ -66,7 +66,9 @@ func _ready() -> void:
 
 ## Rectangle covered on the ground, for the map.
 func footprint() -> Rect2:
-	return Rect2(global_position.x - size.x / 2.0, global_position.z - size.z, size.x, size.z)
+	var corner := global_transform * Vector3(-size.x / 2.0, 0, -size.z)
+	var other := global_transform * Vector3(size.x / 2.0, 0, 0)
+	return Rect2(corner.x, corner.z, other.x - corner.x, other.z - corner.z).abs()
 
 
 func _rebuild() -> void:

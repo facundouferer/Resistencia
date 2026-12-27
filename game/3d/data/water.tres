@@ -4,7 +4,6 @@
 
 [resource]
 script = ExtResource("1")
-look = "barricade"
-sealed = true
-prompt = "Ir a la Plaza 25 de Mayo"
-closed_text = "La Plaza 25 de Mayo todavía no está en esta versión 3D"
+tool = 8
+prompt = "Cruzar el agua"
+closed_text = "Hace falta: Bote"

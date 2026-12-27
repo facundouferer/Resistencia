@@ -1,0 +1,48 @@
+[gd_scene load_steps=13 format=3]
+
+[ext_resource type="Script" path="res://3d/world/city.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/game_clock.gd" id="2"]
+[ext_resource type="PackedScene" path="res://3d/player/hero.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://scenes/hud.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://3d/world/street.tscn" id="street"]
+[ext_resource type="PackedScene" path="res://3d/world/plaza.tscn" id="plaza"]
+[ext_resource type="PackedScene" path="res://3d/world/domo.tscn" id="domo"]
+[ext_resource type="PackedScene" path="res://3d/world/building_inside.tscn" id="building_inside"]
+[ext_resource type="PackedScene" path="res://3d/world/rooftop.tscn" id="rooftop"]
+[ext_resource type="PackedScene" path="res://3d/world/outpost.tscn" id="outpost"]
+[ext_resource type="PackedScene" path="res://3d/world/toll.tscn" id="toll"]
+[ext_resource type="PackedScene" path="res://3d/world/port.tscn" id="port"]
+
+[node name="City" type="Node3D"]
+script = ExtResource("1")
+
+[node name="Street" parent="." instance=ExtResource("street")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="Plaza" parent="." instance=ExtResource("plaza")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 100, 0, 0)
+
+[node name="Domo" parent="." instance=ExtResource("domo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 124, 0, -14)
+
+[node name="Building" parent="." instance=ExtResource("building_inside")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 158, 0, -14)
+
+[node name="Rooftop" parent="." instance=ExtResource("rooftop")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 97.75, 0, -20)
+
+[node name="Outpost" parent="." instance=ExtResource("outpost")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 175, 0, -14)
+
+[node name="Toll" parent="." instance=ExtResource("toll")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 180, 0, 0)
+
+[node name="Port" parent="." instance=ExtResource("port")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 140, 0, 30)
+
+[node name="Clock" type="Node" parent="."]
+script = ExtResource("2")
+
+[node name="Hero" parent="." instance=ExtResource("3")]
+
+[node name="HUD" parent="." instance=ExtResource("4")]

@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="GateData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://3d/data/gate_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+look = "barricade"
+mission = "outpost"
+prompt = "Pasar al peaje"
+closed_text = "Sin el mapa de los guardias no se puede pasar el peaje"

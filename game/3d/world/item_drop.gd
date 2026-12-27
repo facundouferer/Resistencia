@@ -29,6 +29,22 @@ func _ready() -> void:
 		Backpack.Item.SCRAP:
 			for i in 3:
 				Shapes.box(_shape, Vector3(0.26, 0.05, 0.16), Vector3(0, i * 0.07 - 0.07, 0), COLORS[item]).rotation.y = i * 0.9
+		Backpack.Item.BOAT:
+			var hull := Boat.hull()
+			hull.scale = Vector3.ONE * 0.45
+			_shape.add_child(hull)
+		Backpack.Item.CROWBAR:
+			Shapes.tube(_shape, 0.03, 0.03, 0.8, Vector3.ZERO, Color("a83c32"), 6)
+			Shapes.box(_shape, Vector3(0.16, 0.05, 0.06), Vector3(0.07, 0.4, 0), Color("a83c32"))
+			_shape.rotation.z = 0.8
+		Backpack.Item.FILTER:
+			Shapes.tube(_shape, 0.16, 0.16, 0.42, Vector3.ZERO, Color("dfe6ea"), 10)
+			for y: float in [-0.21, 0.21]:
+				Shapes.tube(_shape, 0.19, 0.19, 0.06, Vector3(0, y, 0), Color("3f7fa8"), 10)
+		Backpack.Item.PART:
+			Shapes.box(_shape, Vector3(0.36, 0.05, 0.26), Vector3.ZERO, Color("3f7a4c"))
+			for x: float in [-0.1, 0.02, 0.12]:
+				Shapes.tube(_shape, 0.035, 0.035, 0.14, Vector3(x, 0.08, 0), Color("d8b25a"), 6)
 		_:
 			Shapes.tube(_shape, 0.12, 0.12, 0.2, Vector3.ZERO, COLORS.get(item, Color("c0a060")), 9)
 			Shapes.tube(_shape, 0.123, 0.123, 0.08, Vector3.ZERO, Color("efe6cf"), 9)

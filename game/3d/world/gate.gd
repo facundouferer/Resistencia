@@ -12,6 +12,7 @@ signal opened
 @export var height := 3.0
 
 var is_open := false
+var reach := 1.7
 ## Set by the district, so the same name can exist in two of them.
 var id := ""
 
@@ -43,8 +44,11 @@ func use(hero: Hero) -> void:
 	var is_behind := to_local(hero.global_position).z < 0.0
 	var has_tool := data.tool < 0 or hero.backpack.has(data.tool)
 	var has_mission := data.mission == "" or Missions.status(data.mission) == Missions.DONE
-	if data.sealed or not has_tool or not has_mission or (data.only_from_behind and not is_behind):
+	if not has_tool or not has_mission or (data.only_from_behind and not is_behind):
 		hero.noticed.emit(data.closed_text)
+		return
+	if data.sealed:
+		hero.noticed.emit(data.sealed_text)
 		return
 	Sound.play("break" if data.look == "vines" else "door")
 	Impact.burst(self, Vector3(0, 1.2, 0), Color("4b8a45") if data.look == "vines" else Color("9a8f80"), 26)
@@ -76,6 +80,11 @@ func _draw_look() -> void:
 		"shutter":
 			for i in int(height / 0.25):
 				Shapes.box(self, Vector3(width, 0.21, 0.1), Vector3(0, 0.13 + i * 0.25, 0), Color("6d7780") if i % 2 else Color("7b858e"))
+		"boom":
+			for x: float in [-width / 2.0, width / 2.0]:
+				Shapes.box(self, Vector3(0.4, 1.3, 0.5), Vector3(x, 0.65, 0), Color("6d7780"))
+			for i in int(width / 0.8):
+				Shapes.box(self, Vector3(0.8, 0.16, 0.12), Vector3((i + 0.5) * 0.8 - width / 2.0, 1.05, 0), Color("b8433a") if i % 2 else Color("d8d2c4"))
 		"barricade":
 			for i in int(width / 1.1):
 				var x := (i + 0.5) * 1.1 - width / 2.0
