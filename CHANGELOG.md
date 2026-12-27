@@ -13,6 +13,7 @@
 - **Fase 4 (2026-12-26):** capítulo uno completo en un solo mapa conectado: peatonal, terrazas, plaza, Domo, edificio inundado, puesto, peaje y puerto. Las seis misiones, el bote, las zonas inundadas, guardias con cono de visión, lanzadores, portaescudos, el recaudador y las cinemáticas del secuestro, el despertar y el cierre del capítulo.
 - **Corrección (2026-12-27):** «El recaudador» ya no queda sin empezar si se le llevan a Rosa el filtro y el mapa juntos. Vale para el 2D y el 3D.
 - **Fase 5 (2026-12-27):** la ciudad abre en medio segundo y el juego anda más del doble de rápido en pantallas grandes. El juego abre en la versión 3D. Instalables 0.2.0 para Mac y Windows.
+- **Retiro del 2D (2026-12-27):** se borraron las escenas, los scripts, los dibujos, las pruebas y los generadores del juego lateral. Sigue completo en la etiqueta `ultima-version-2d`. Lo que todavía no está en 3D quedó anotado en `docs/pendiente-del-2d.md`.
 
 ## 0.1.0 (2026-12-24)
 

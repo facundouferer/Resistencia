@@ -2,7 +2,7 @@
 
 Documento de seguimiento para pasar Resistencia de juego lateral en pixel art a juego 3D con cámara alta y estructura metroidvania.
 
-**Estado:** Fase 0 aprobada el 26 de diciembre de 2026. Fases 1 a 4 terminadas. De la Fase 5 están hechos el rendimiento y los instalables; el retiro del 2D espera la aprobación de Facundo. Desde esa fecha se avanza sin pedir aprobación entre fases.
+**Estado:** Fase 0 aprobada el 26 de diciembre de 2026. Fases 1 a 4 terminadas. La Fase 5 también: con el retiro del 2D, la migración está terminada. Desde esa fecha se avanza sin pedir aprobación entre fases.
 
 ## Punto de partida
 
@@ -76,28 +76,24 @@ El mayor cambio de diseño está en tres zonas basadas en trepar o saltar (edifi
 - Cada calidad tiene un tope de líneas para el 3D: 540, 900 y 1440. La interfaz siempre se ve a resolución completa.
 - Las sombras usan dos tramos en lugar de cuatro. Los enemigos recalculan el camino solo si su objetivo se mueve, y a más de 32 metros de la cámara no se animan.
 
-**Instalables, hecho.** Mac (128 MB, Intel y Apple) y Windows (204 MB). El juego abre en el menú 3D, y desde ahí se puede volver al 2D. El de Mac se ejecutó y se midió: a 1920 × 1080 en Media, 78 cuadros por segundo en la peatonal y 114 en la plaza. Del de Windows se comprobó el contenido desde Mac, pero **no se ejecutó en Windows**.
+**Instalables, hecho.** Mac (128 MB, Intel y Apple) y Windows (204 MB). El juego abre en el menú 3D. El de Mac se ejecutó y se midió: a 1920 × 1080 en Media, 78 cuadros por segundo en la peatonal y 114 en la plaza. Del de Windows se comprobó el contenido desde Mac, pero **no se ejecutó en Windows**.
 
 - No activar `shader_baker` al exportar desde esta Mac: sin las herramientas de Metal de Apple genera archivos rotos.
 - La versión de Mac no está notarizada.
-- Pasan 158 pruebas automáticas: 57 del 2D, 47 del 3D, 33 del capítulo y 21 de las cinemáticas.
 
-**Retiro del 2D, pendiente de aprobación.** No se borró nada. Se ensayó en una copia: sin el 2D, el 3D pasa todas sus pruebas.
+**Retiro del 2D, hecho.** Facundo lo aprobó el 27 de diciembre de 2026, sabiendo que el río, el parque, el encuentro con Ignacio, el reencuentro con el hijo y los tres finales solo existían en 2D.
 
-Se irían 211 archivos (2,5 MB):
-
-- `game/art/`: todos los dibujos.
-- `game/scenes/`: todo menos `hud.tscn`.
-- `game/scripts/`: 35 scripts. Quedan `backpack`, `conversations`, `creator`, `endings`, `game_clock`, `game_state`, `hud`, `input_setup`, `missions`, `sound`, `survival` y `vitals`.
-- `game/tests/test_runner.*`: las 57 pruebas del 2D.
-
-También sobrarían los generadores `characters.py`, `motion.py`, `scenery.py` y `pixel.py`, en `tools/`. Habría que quitar el botón «Volver al juego 2D», el dibujo del creador viejo y las rutas 2D de `game_state.gd`. La conversión de partidas 2D sigue funcionando.
-
-**Lo que hoy existe solo en 2D:** el Río Negro, el parque, el encuentro con Ignacio en su lugar, el reencuentro con el hijo y los tres finales («Juntos», «El camino de vuelta» y «Demasiado tarde»). Son posteriores al capítulo uno. Si se retira el 2D, se consultan en el historial de Git.
+- Se borraron `game/art/`, las escenas 2D, 35 scripts, las 57 pruebas del 2D y los generadores `characters.py`, `motion.py`, `scenery.py` y `pixel.py`.
+- El juego 2D completo queda en la etiqueta `ultima-version-2d`.
+- Los textos y datos de lo que falta rehacer están en [pendiente-del-2d.md](pendiente-del-2d.md).
+- Las partidas del 2D se pueden seguir trayendo desde el menú.
+- Seis reglas que solo cubrían las pruebas del 2D pasaron a las del 3D. Ahora son 107: 53 generales, 33 del capítulo y 21 de las cinemáticas.
 
 **Falta en el juego 3D:** un menú de pausa para salir durante la partida y una opción de pantalla completa.
 
 ## Inventario y clasificación
+
+Es el diagnóstico inicial, de antes de retirar el 2D.
 
 - **Se conserva:** sirve como está o con cambios mínimos.
 - **Se adapta:** la lógica sirve, pero hay que separarla de lo 2D.
@@ -298,7 +294,8 @@ Cada una tiene una recomendación. Con «sí a todo» alcanza para avanzar.
 | 2026-12-26 | Facundo juega la peatonal: el escenario puede quedar así, pero los personajes tienen que parecer reales. Aprueba las descargas y lo necesario para terminar el juego |
 | 2026-12-26 | Facundo pide hacer la Fase 4 y frenar |
 | 2026-12-27 | Fase 4: capítulo uno completo en 3D. Se frena acá |
-| 2026-12-27 | Facundo pide hacer la Fase 5 y frenar. Rendimiento e instalables listos; retiro del 2D ensayado y sin aplicar |
+| 2026-12-27 | Facundo pide hacer la Fase 5 y frenar. Rendimiento e instalables listos |
+| 2026-12-27 | Facundo aprueba retirar el 2D. Migración terminada |
 
 ### Cierre de la Fase 2
 

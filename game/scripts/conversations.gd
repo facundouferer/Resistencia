@@ -94,7 +94,7 @@ const ALL := {
 				["benja", "Los tienen en la plaza. En unas horas los pasan al campamento y no vuelven."],
 				["you", "Decime dónde."],
 				["benja", "Uno arriba de los techos de mármol, otro pasando el agua y otro con el del escudo."],
-				["benja", "Al del escudo no le pegues de frente. Saltalo."],
+				["benja", "Al del escudo no le pegues de frente. Buscale la espalda."],
 			],
 			"start": ["children"],
 		},
@@ -109,10 +109,6 @@ const ALL := {
 		{"when": {}, "lines": [["benja", "Están todos. ¡Están todos! Cuando seas viejo te voy a cuidar yo."]]},
 	],
 }
-
-
-## Advice that changes in the 3D game, where nobody jumps.
-const IN_3D := {"Al del escudo no le pegues de frente. Saltalo.": "Al del escudo no le pegues de frente. Buscale la espalda."}
 
 ## What the bosses shout while they fight.
 const TAUNTS := {

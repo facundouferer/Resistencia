@@ -1,12 +1,12 @@
 # Resistencia
 
-Videojuego en Godot 4.7.2 para Mac y Windows. Está en migración de 2D lateral a 3D.
+Videojuego en Godot 4.7.2 para Mac y Windows. Pasó de 2D lateral a 3D; el 2D se retiró el 2026-12-27.
 
 ## Antes de trabajar
 
-- Leer `docs/MIGRACION_3D.md`: tiene el estado, las decisiones, el orden y las preguntas abiertas.
+- Leer `docs/MIGRACION_3D.md`: tiene el estado y las decisiones. Lo que el 2D tenía y falta rehacer está en `docs/pendiente-del-2d.md`.
 - El trabajo va por fases y se avanza de corrido, sin pedir aprobación entre una y otra (pedido de Facundo del 2026-12-26). Ante una duda de diseño, seguir la recomendación de ese documento y anotar la decisión.
-- Frenar solo para borrar algo del 2D, subir a GitHub, comprar, o definir historia que no esté escrita. Las descargas gratuitas con licencia verificada están aprobadas (pedido de Facundo del 2026-12-26).
+- Frenar solo para subir a GitHub, comprar, o definir historia que no esté escrita. Las descargas gratuitas con licencia verificada están aprobadas (pedido de Facundo del 2026-12-26).
 - Los personajes tienen que parecer personas reales. El escenario puede seguir estilizado.
 - Verificar que no haya cambios sin guardar. La carpeta `.atl/` la generan herramientas externas y no se incluye en los commits.
 
@@ -14,7 +14,7 @@ Videojuego en Godot 4.7.2 para Mac y Windows. Está en migración de 2D lateral 
 
 - Trabajar en `main`, con commits chicos y mensajes en español con prefijo convencional (`feat:`, `fix:`, `docs:`).
 - No subir nada a GitHub sin pedido: el repositorio es público. No reescribir el historial.
-- No borrar escenas, scripts ni arte 2D hasta que Facundo apruebe el reemplazo. La etiqueta `antes-de-3d` marca el estado previo.
+- El juego 2D completo está en la etiqueta `ultima-version-2d`. No borrar esa etiqueta ni `antes-de-3d`.
 - No inventar misiones ni diálogos. Si un pedido contradice el juego, avisar.
 - No sumar un asset sin verificar su licencia y registrarlo en `docs/ASSETS.md`. Los que no se puedan redistribuir quedan fuera de Git.
 - No decir que algo funciona sin haberlo ejecutado.
@@ -24,14 +24,13 @@ Videojuego en Godot 4.7.2 para Mac y Windows. Está en migración de 2D lateral 
 
 - Código y comentarios en inglés. Textos del jugador y documentación en español.
 - El mundo informa eventos con `Missions.report()`. No conoce las misiones.
-- El progreso está en `GameState.data` y se guarda como JSON en `user://save.json`. Es la partida real de Facundo: las pruebas usan otro archivo.
+- El progreso está en `GameState.data` y se guarda como JSON en `user://save_3d.json`. Es la partida real de Facundo, igual que `save.json`, del 2D: las pruebas usan otros archivos.
 - Los objetos de la mochila se guardan por número: agregar los nuevos al final de `Backpack.Item`.
-- `scripts/clips.gd` se genera con `tools/characters.py` y no se edita a mano.
 
-### Versión 3D
+### Mundo
 
-- Está en `game/3d/`: `player`, `enemies`, `world`, `visuals` y `data`. La lógica compartida con el 2D sigue en `game/scripts/`.
-- Escala: 1 metro son 50 píxeles del 2D. La cámara mira desde +Z hacia −Z.
+- Está en `game/3d/`: `player`, `enemies`, `world`, `visuals` y `data`. Las reglas que no dependen del espacio están en `game/scripts/`.
+- Un adulto mide 1,76 m. La cámara mira desde +Z hacia −Z.
 - El mapa es `world/city.tscn`: `city.gd` une personaje, reloj, luz, pantalla, misiones y guardado, y contiene todos los barrios.
 - Cada barrio es una escena con `district.gd`, su `id`, su `area` y un `Start`. Uno nuevo se suma a `city.tscn` sin superponer su `area`.
 - Las paredes y pisos sueltos son `Piece`, las escaleras `Ramp` y los adornos `Prop`. El agua (`Water`) se cruza solo con el bote.
@@ -52,10 +51,6 @@ Se ejecutan desde la raíz. En esta Mac, Godot está en `/Applications/Godot.app
 
 ```bash
 /Applications/Godot.app/Contents/MacOS/Godot --headless --path game --import
-```
-
-```bash
-/Applications/Godot.app/Contents/MacOS/Godot --headless --fixed-fps 60 --path game res://tests/test_runner.tscn
 ```
 
 ```bash

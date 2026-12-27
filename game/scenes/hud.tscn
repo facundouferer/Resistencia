@@ -18,7 +18,6 @@ offset_top = 46.0
 [node name="Controls" type="Label" parent="."]
 offset_left = 310.0
 offset_top = 72.0
-text = "Mover: A/D   Saltar: Espacio   Pegar: J   Usar: E   Comer: 1   Beber: 2   Sonido: M"
 
 [node name="Notice" type="Label" parent="."]
 offset_left = 24.0

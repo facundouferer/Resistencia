@@ -1,5 +1,5 @@
 extends Control
-## Entrance to the 3D game while the 2D one still exists.
+## Main menu.
 
 const CREATOR := "res://3d/creator.tscn"
 
@@ -7,7 +7,6 @@ const CREATOR := "res://3d/creator.tscn"
 
 
 func _ready() -> void:
-	Save3D.use()
 	Sound.play_music("title")
 	Sound.play_ambience(false)
 	var has_save := GameState.has_save()
@@ -21,9 +20,6 @@ func _ready() -> void:
 		Quality.choose((Quality.current() + 1) % Quality.NAMES.size())
 		_name_quality(quality))
 	_name_quality(quality)
-	_button("Volver al juego 2D", func() -> void:
-		Save3D.release()
-		GameState.go_to(GameState.TITLE))
 	_button("Salir", func() -> void: get_tree().quit())
 	(resume if has_save else fresh).grab_focus()
 

@@ -2,8 +2,6 @@ extends Node
 ## Registers the keyboard and gamepad controls in one readable place.
 
 const KEYS := {
-	"move_left": [KEY_A, KEY_LEFT],
-	"move_right": [KEY_D, KEY_RIGHT],
 	"jump": [KEY_SPACE, KEY_W, KEY_UP],
 	"attack": [KEY_J, KEY_X],
 	"interact": [KEY_E],
@@ -18,14 +16,12 @@ const KEYS := {
 	"map": [KEY_TAB],
 	"point": [],
 }
-## The left button is its own action because the 3D game decides what to do from the place clicked.
+## The left button is its own action because the game decides what to do from the place clicked.
 const MOUSE := {
 	"point": MOUSE_BUTTON_LEFT,
 	"interact": MOUSE_BUTTON_RIGHT,
 }
 const BUTTONS := {
-	"move_left": JOY_BUTTON_DPAD_LEFT,
-	"move_right": JOY_BUTTON_DPAD_RIGHT,
 	"jump": JOY_BUTTON_A,
 	"attack": JOY_BUTTON_X,
 	"interact": JOY_BUTTON_Y,
@@ -34,7 +30,7 @@ const BUTTONS := {
 	"dodge": JOY_BUTTON_A,
 	"map": JOY_BUTTON_BACK,
 }
-## The 3D game walks with the left stick, which allows any direction and speed.
+## Walking uses the left stick, which allows any direction and speed.
 const STICK := {
 	"walk_left": [JOY_AXIS_LEFT_X, -1.0],
 	"walk_right": [JOY_AXIS_LEFT_X, 1.0],

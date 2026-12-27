@@ -28,10 +28,6 @@ var _next_paths: NavigationMesh
 @onready var _hud := $HUD
 
 
-func _enter_tree() -> void:
-	Save3D.use()
-
-
 func _ready() -> void:
 	add_child(night)
 	_surround()
@@ -145,7 +141,7 @@ func _wake_districts() -> void:
 		part.wake(part == district or part.ground().grow(NEAR).has_point(at))
 
 
-## Changing district saves the game, as changing zone did in the 2D game.
+## Changing district saves the game.
 func _follow_hero() -> void:
 	var at := Vector2(_hero.global_position.x, _hero.global_position.z)
 	for part in districts():

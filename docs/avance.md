@@ -1,6 +1,25 @@
 # Avance
 
-Última actualización: 24 de diciembre de 2026.
+Última actualización: 27 de diciembre de 2026.
+
+## Estado actual
+
+- El capítulo uno está completo en 3D y el juego 2D se retiró. El detalle está en [MIGRACION_3D.md](MIGRACION_3D.md).
+- Pasan las 107 pruebas automáticas.
+- **Sin verificar:** duración, dificultad y diversión con una persona, un gamepad real y Windows.
+
+### Pendiente
+
+1. Jugar el capítulo uno de punta a punta y ajustar duración y dificultad.
+2. Sumar menú de pausa y pantalla completa.
+3. Probar en una PC con Windows y con un gamepad.
+4. Revisar la música.
+5. Rehacer el río, el parque y los finales ([pendiente-del-2d.md](pendiente-del-2d.md)), y escribir los capítulos dos a siete.
+6. Antes de publicar: firmar y notarizar la versión de Mac, y reemplazar el identificador provisorio `com.example.resistencia`.
+
+---
+
+Lo que sigue es el registro del juego 2D al 24 de diciembre de 2026.
 
 ## Hecho
 
@@ -46,12 +65,3 @@
 - Los límites de los finales.
 - El garfio y la barreta como herramientas.
 - La lectura de «una semana» como siete capítulos de una hora.
-
-## Pendiente
-
-1. Facundo juega el capítulo uno y anota cuánto tarda, dónde se traba y qué movimiento no le parece real.
-2. Ajustar duración y dificultad.
-3. Revisar la música.
-4. Probar en una PC con Windows.
-5. Diseñar y construir los capítulos dos a siete.
-6. Antes de publicar: firmar y notarizar la versión de Mac, y reemplazar el identificador provisorio `com.example.resistencia`.

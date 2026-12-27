@@ -1,14 +1,8 @@
 extends Node
-## Progress that survives zone changes and is written to the save file.
+## Progress that survives scene changes and is written to the save file.
 
-const START_ZONE := "res://scenes/zones/street.tscn"
-## Where the journey continues after the first chapter.
-const CHAPTER_TWO_ZONE := "res://scenes/zones/river.tscn"
-const STORY := "res://scenes/story.tscn"
-const TITLE := "res://scenes/title.tscn"
-const CREATOR := "res://scenes/creator.tscn"
-
-var save_path := "user://save.json"
+## The 2D game used "user://save.json", which may still be on the player's disk and is never written.
+var save_path := "user://save_3d.json"
 var data := {}
 ## Which story the story screen tells: "intro" or an ending name.
 var story := "intro"
@@ -22,7 +16,7 @@ func _ready() -> void:
 
 func reset() -> void:
 	data = {
-		"zone": START_ZONE,
+		"zone": "",
 		"entry": "",
 		"day": 1,
 		"hour": 20.0,
@@ -41,7 +35,7 @@ func reset() -> void:
 	}
 
 
-## Works with any player that carries Vitals, Survival and Backpack nodes, in 2D or 3D.
+## Works with any player that carries Vitals, Survival and Backpack nodes.
 func capture(player: Node, clock: GameClock) -> void:
 	data.day = clock.day
 	data.hour = clock.hour
@@ -66,31 +60,11 @@ func apply(player: Node, clock: GameClock) -> void:
 	(player.get_node("Backpack") as Backpack).load_dictionary(data.items)
 
 
-func travel(zone: String, entry: String) -> void:
-	data.zone = zone
-	data.entry = entry
-	go_to(zone)
-
-
-func tell_story(id: String) -> void:
-	story = id
-	go_to(STORY)
-
-
 func go_to(scene: String) -> void:
 	scene_changer.call(scene)
 
 
-## Remembers that a pickup, barrier or captive is gone for good.
-func take(node: Node) -> void:
-	data.taken[_key(node)] = true
-
-
-func is_taken(node: Node) -> bool:
-	return data.taken.has(_key(node))
-
-
-## The same memory for the 3D game, with names that do not depend on scene files: "street/Machete".
+## Remembers that a pickup, gate or captive is gone for good, with names like "street/Machete".
 func mark(id: String) -> void:
 	data.taken[id] = true
 
@@ -120,10 +94,6 @@ func load_game() -> bool:
 	reset()
 	data.merge(loaded, true)
 	return true
-
-
-func _key(node: Node) -> String:
-	return "%s/%s" % [data.zone, node.name]
 
 
 func _change_scene(scene: String) -> void:

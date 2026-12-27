@@ -4,14 +4,20 @@
 
 ```text
 docs/         Documentación
-odd/tasks/    Registro de tareas, pedidos textuales y evidencias
-tools/        Generadores de arte y sonido en Python
+odd/tasks/    Registro de tareas del juego 2D original, pedidos textuales y evidencias
+tools/        Generadores de sonido, manchas y personas en Python
 game/         Proyecto de Godot
-  art/        Dibujos generados
+  3d/         El juego
+    player/   Personaje, cámara y mouse
+    enemies/  Enemigos y jefes
+    world/    Mapa, barrios, objetos, luz y calidad gráfica
+    visuals/  Personas, formas y materiales, sin reglas del juego
+    people/   Modelos y movimientos generados
+    data/     Bloqueos
   audio/      Música y efectos generados
-  scenes/     Escenas; las zonas están en scenes/zones/
-  scripts/    Código en GDScript
-  tests/      Pruebas automáticas
+  scenes/     La pantalla de juego (`hud.tscn`)
+  scripts/    Reglas que no dependen del espacio: misiones, diálogos, reloj, mochila y guardado
+  tests/      Pruebas automáticas y medición de rendimiento
   export/     Instalables (fuera de Git)
 ```
 
@@ -30,13 +36,16 @@ Godot los carga al iniciar y están disponibles desde cualquier script.
 
 ## Scripts por tema
 
-- **Zona:** `level.gd` conecta jugador, reloj, pantalla, salidas y jefes. `zone_exit.gd`, `block.gd`, `barrier.gd`, `water.gd`, `skyline.gd`.
-- **Jugador:** `player.gd`, `backpack.gd`, `survival.gd`, `game_clock.gd`.
-- **Enemigos:** `enemy.gd` es la base de `thrower.gd`, `shield_bearer.gd`, `guard.gd` y `boss.gd`. De `boss.gd` derivan `ignacio.gd` y `collector.gd`. `projectile.gd` y `fallen.gd` completan ataques y caídas.
-- **Objetos que se usan:** `interactable.gd` es la base de `clue.gd`, `captive.gd`, `survivor.gd`, `workbench.gd`, `radio.gd`, `shelter.gd`, `note.gd`, `son.gd` y las puertas. `pickup.gd` se junta al tocarlo; `hideout.gd` esconde; `flood.gd` es el agua que sube.
-- **Historia:** `conversations.gd` tiene los diálogos, `story.gd` el guion de las cinemáticas, `story_stage.gd` las dibuja y `endings.gd` elige el final.
-- **Dibujo y animación:** `character_art.gd`, `gait.gd`, `burst.gd` y `clips.gd`, que se genera desde Python y no se edita a mano.
-- **Pantallas:** `title.gd`, `creator.gd`, `hud.gd`.
+Las rutas son dentro de `game/3d/`, salvo que se indique `scripts/`.
+
+- **Mapa:** `world/city.gd` une personaje, reloj, luz, pantalla, misiones y guardado. Cada barrio usa `world/district.gd`.
+- **Jugador:** `player/hero.gd`, `hero_camera.gd` y `pointer.gd`, con `vitals.gd`, `survival.gd` y `backpack.gd` de `scripts/`.
+- **Enemigos:** `enemies/raider.gd` es la base de `thrower_3d.gd`, `shield_3d.gd`, `guard_3d.gd` y `boss_3d.gd`. De `boss_3d.gd` derivan `ignacio_3d.gd` y `collector_3d.gd`.
+- **Objetos que se usan:** heredan de `world/use_point.gd`: cautivos, sobrevivientes, refugios, notas, radio y banco de trabajo. `item_drop.gd` se junta al acercarse.
+- **Construcción:** `piece.gd`, `ramp.gd`, `prop.gd`, `building.gd`, `plant.gd`, `water.gd`. Lo que tapa al personaje hereda de `fadeable.gd`.
+- **Personas:** `visuals/person.gd` es el cuerpo de todos.
+- **Historia:** `scripts/conversations.gd` tiene los diálogos, `story_3d.gd` el guion de las cinemáticas, `story_stage_3d.gd` las actúa y `scripts/endings.gd` elige el final.
+- **Pantallas:** `start.gd`, `creator.gd` y `scripts/hud.gd`.
 
 ## Cómo avanza una misión
 
@@ -44,28 +53,29 @@ El mundo no conoce las misiones: solo informa lo que pasa, por ejemplo `Missions
 
 | Evento | Quién lo informa |
 |---|---|
-| `track`, `map` | `clue.gd` |
-| `talk:<personaje>` | `survivor.gd` |
-| `item:<número>` | `pickup.gd` |
-| `freed:plaza` | `captive.gd` |
-| `filter` | `level.gd`, al salir de la zona con el filtro |
-| `radio` | `radio.gd` |
-| `boss:collector` | `level.gd` |
+| `track`, `map` | `note_point.gd` |
+| `talk:<personaje>` | `survivor_point.gd` |
+| `item:<número>` | `item_drop.gd` |
+| `freed:plaza` | `captive_point.gd` |
+| `filter` | `city.gd`, al salir del edificio con el filtro |
+| `radio` | `radio_point.gd` |
+| `boss:collector` | `city.gd`, al caer el recaudador |
 
 ## Guardado
 
-`GameState.data` se escribe como JSON en `user://save.json`. En Mac, esa carpeta es `~/Library/Application Support/Godot/app_userdata/Resistencia/`. Lo que ya se juntó, abrió o liberó queda anotado con la clave `zona/nodo`. Por eso, cambiar el nombre de un nodo hace que reaparezca en partidas viejas. Las partidas de versiones anteriores se completan con valores iniciales.
+`GameState.data` se escribe como JSON en `user://save_3d.json`. En Mac, esa carpeta es `~/Library/Application Support/Godot/app_userdata/Resistencia/`. Lo que ya se juntó, abrió o liberó queda anotado con la clave `barrio/nodo`, por ejemplo `street/Machete`. Por eso, cambiar el nombre de un nodo hace que reaparezca en partidas viejas. Las partidas de versiones anteriores se completan con valores iniciales.
+
+Si existe una partida del 2D (`user://save.json`), el menú ofrece traerla. Ese archivo solo se lee.
 
 ## Cómo agregar contenido
 
 - **Una misión:** agregar una entrada en `Missions.ALL` con título y pasos, e informar sus eventos desde el mundo.
 - **Un diálogo:** agregar una entrada en `Conversations.ALL`. Se usa la primera cuyas condiciones se cumplan, así que el orden importa.
-- **Una zona:** crear la escena en `scenes/zones/` con `level.gd`, incluir los nodos `Player`, `HUD`, `Clock` y `Tint`, conectar sus salidas y sumarla a `ZONES` en las pruebas.
-- **Un enemigo:** extender `Enemy` y redefinir `_walk()`, `_sheet()` y, si hace falta, `_frame()`.
-- **Una cinemática:** agregar tomas en `SHOTS`, dentro de `story.gd`, y su función de dibujo en `story_stage.gd`.
+- **Un barrio:** crear la escena en `3d/world/` con `district.gd`, su `id`, su `area` y un `Start`, y sumarla a `city.tscn` sin superponer su `area`.
+- **Un enemigo:** extender `Raider` y su escena.
+- **Un bloqueo:** crear un recurso `GateData` en `3d/data/`.
+- **Una cinemática:** agregar tomas en `story_3d.gd` y su acción en `story_stage_3d.gd`.
 
 ## Pruebas
 
-`tests/test_runner.gd` abre las zonas reales y las juega con controles simulados. Las 57 pruebas cubren movimiento, pelea, supervivencia, herramientas, zonas, misiones, sigilo, jefes, guardado, sonido y cinemáticas. Usan un archivo de guardado propio, así que no tocan la partida del jugador.
-
-Al terminar, Godot muestra avisos de recursos sin liberar. Aparecen solo al cerrar las pruebas y no indican una falla.
+Hay 107 pruebas que juegan con controles simulados: 53 en `test_3d.tscn`, 33 en `test_chapter.tscn` (el capítulo uno en el mapa real) y 21 en `test_story_3d.tscn` (cinemáticas). Usan archivos de guardado propios, así que no tocan la partida del jugador. `measure_3d.tscn` mide el rendimiento.

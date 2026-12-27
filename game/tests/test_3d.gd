@@ -76,7 +76,13 @@ func _all() -> void:
 	await _test("the captive is freed once", _captive, STREET)
 	await _test("progress survives saving and loading", _save, STREET)
 	await _test("dying returns to the shelter with progress", _death, STREET)
+	await _test("the workbench improves the hero for good", _bench, STREET)
 	await _test("a 2D save is converted without touching it", _old_save, STREET)
+	await _test("a damaged save is rejected", _bad_save)
+	await _test("the ending depends on days and freed children", _endings)
+	await _test("every sound exists and songs loop", _sounds)
+	await _test("sound can be muted", _mute)
+	await _test("being tired slows the hero", _tired)
 	await _test("the whole street can be walked", _walkthrough, STREET)
 
 
@@ -720,10 +726,26 @@ func _save() -> bool:
 func _death() -> bool:
 	_hero.collect(Backpack.Item.MACHETE)
 	await _place(Vector3(66, 0.05, 5))
+	_hero.survival.food = 0.0
+	_hero.survival.water = 0.0
 	_hero.vitals.lose(99)
 	await _frames(100)
 	var home: Vector3 = _scene.get_node("Street").entrance()
-	return _hero.global_position.distance_to(home) < 4.0 and _hero.vitals.health == _hero.vitals.max_health and _hero.backpack.has(Backpack.Item.MACHETE)
+	return _hero.global_position.distance_to(home) < 4.0 and _hero.vitals.health == _hero.vitals.max_health and _hero.backpack.has(Backpack.Item.MACHETE) and _hero.survival.food >= 39.0 and _hero.survival.water >= 39.0
+
+
+func _bench() -> bool:
+	_hero.collect(Backpack.Item.SCRAP, 7)
+	await _place(_scene.get_node("Street/Workbench").global_position + Vector3(0, 0.05, 0.8))
+	await _tap("interact")
+	await _tap("interact")
+	var improved := _hero.vitals.max_health == 7 and _hero.vitals.health == 7 and _hero.backpack.count(Backpack.Item.SCRAP) == 1
+	_scene.save()
+	GameState.reset()
+	if not GameState.load_game():
+		return false
+	await _reopen()
+	return improved and _hero.vitals.max_health == 7 and _hero.vitals.health == 7
 
 
 func _old_save() -> bool:
@@ -746,6 +768,64 @@ func _old_save() -> bool:
 		imported and kept and _clock().day == 2 and _hero.backpack.has(Backpack.Item.MACHETE)
 		and _scene.get_node_or_null("Street/Machete") == null and (_scene.get_node("Street/Vines") as Gate).is_open
 	)
+
+
+func _bad_save() -> bool:
+	var file := FileAccess.open(GameState.save_path, FileAccess.WRITE)
+	file.store_string("[]")
+	file.close()
+	var loaded := GameState.load_game()
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(GameState.save_path))
+	return not loaded
+
+
+func _endings() -> bool:
+	return (
+		Endings.choose(1, 0) == "together"
+		and Endings.choose(8, 0) == "together"
+		and Endings.choose(9, 5) == "way_back"
+		and Endings.choose(9, 4) == "too_late"
+	)
+
+
+func _scripts(folder: String) -> Array[String]:
+	var found: Array[String] = []
+	for file in DirAccess.get_files_at(folder):
+		if file.ends_with(".gd"):
+			found.append(folder.path_join(file))
+	for inner in DirAccess.get_directories_at(folder):
+		found.append_array(_scripts(folder.path_join(inner)))
+	return found
+
+
+func _sounds() -> bool:
+	var calls := 0
+	for path in _scripts("res://scripts") + _scripts("res://3d"):
+		for line in RegEx.create_from_string('Sound\\.play\\((.*)\\)').search_all(FileAccess.get_file_as_string(path)):
+			for id in RegEx.create_from_string('(?<!== )"([a-z_]+)"').search_all(line.get_string(1)):
+				calls += 1
+				if not ResourceLoader.exists(Sound.FOLDER % id.get_string(1)):
+					print("  missing sound %s in %s" % [id.get_string(1), path])
+					return false
+	for song in ["title", "city", "jungle", "camp", "boss", "story", "ending", "ambience"]:
+		var stream: AudioStreamWAV = Sound._load(song, true)
+		if stream.loop_mode != AudioStreamWAV.LOOP_FORWARD or stream.loop_end < 10 * stream.mix_rate:
+			return false
+	return calls > 20
+
+
+func _mute() -> bool:
+	Sound.toggle_mute()
+	var muted := AudioServer.is_bus_mute(0)
+	Sound.toggle_mute()
+	return muted and not AudioServer.is_bus_mute(0)
+
+
+func _tired() -> bool:
+	var rested := await _distance_walking(["walk_left"])
+	_hero.survival.energy = 5.0
+	var tired := await _distance_walking(["walk_left"])
+	return tired > 0.3 * rested and tired < 0.8 * rested
 
 
 ## Walks with simulated keys towards each point. Returns false when it gets stuck.

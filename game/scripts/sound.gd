@@ -1,8 +1,6 @@
 extends Node
 ## Plays music, ambience and effects. Press M to mute everything.
 
-## Emitted for every effect, so tests can check what was heard.
-signal effect_played(id: String)
 
 const FOLDER := "res://audio/%s.wav"
 const VOICES := 10
@@ -55,7 +53,6 @@ func play(id: String, pitch_range := 0.06) -> void:
 	voice.stream = _load(id, false)
 	voice.pitch_scale = randf_range(1.0 - pitch_range, 1.0 + pitch_range)
 	voice.play()
-	effect_played.emit(id)
 
 
 ## Changes the song with a fade. Asking for the current one keeps it playing.

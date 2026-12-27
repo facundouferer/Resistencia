@@ -17,15 +17,11 @@ func use(hero: Hero) -> void:
 	var talk := Conversations.find(who)
 	var to := global_position - hero.global_position
 	hero.facing = Vector3(to.x, 0, to.z).normalized()
-	hero.talk_requested.emit(_adapt(talk.lines), _finish.bind(talk))
+	hero.talk_requested.emit(talk.lines, _finish.bind(talk))
 
 
 func has_news() -> bool:
 	return Conversations.find(who).get("news", false)
-
-
-static func _adapt(lines: Array) -> Array:
-	return lines.map(func(line: Array) -> Array: return [line[0], Conversations.IN_3D.get(line[1], line[1])])
 
 
 func _finish(talk: Dictionary) -> void:

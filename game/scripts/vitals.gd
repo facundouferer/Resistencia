@@ -1,6 +1,6 @@
 class_name Vitals
 extends Node
-## Health, and what the workbench and the missions have improved. Shared by the 2D and 3D games.
+## Health, and what the workbench and the missions have improved.
 
 signal changed(current: int, maximum: int)
 signal died

@@ -4,9 +4,9 @@ Basado en el [documento de diseño original](https://claude.ai/artifact/XTVX4kVb
 
 ## Idea central
 
-Un juego de desplazamiento lateral con profundidad por parallax. El objetivo se entiende desde el primer minuto: recuperar al hijo. El misterio de fondo es cómo la ciudad llegó a ese estado.
+Un juego de exploración en 3D con cámara alta y un mapa conectado que se abre con herramientas. Nació como juego lateral en 2D. El objetivo se entiende desde el primer minuto: recuperar al hijo. El misterio de fondo es cómo la ciudad llegó a ese estado.
 
-Referencias: Hollow Knight y Ori and the Blind Forest por el parallax; Metal Slug por el estilo gráfico; Negan, de The Walking Dead, por el villano. Todos los dibujos son originales: no se copia material de otros juegos.
+Referencias: Negan, de The Walking Dead, por el villano. No se copia material de otros juegos.
 
 ## El mundo
 

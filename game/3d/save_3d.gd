@@ -1,27 +1,15 @@
 class_name Save3D
 extends RefCounted
-## The 3D game keeps its own save file while both games live together.
+## Where the game continues, and how saves of the retired 2D game are brought in.
 
 const OLD := "user://save.json"
-const PATH := "user://save_3d.json"
 const VERSION := 3
 const START := "res://3d/world/city.tscn"
 const STORY := "res://3d/story_3d.tscn"
 const OLD_ZONES := "res://scenes/zones/"
 
 
-## Points saving to the 3D file. Tests use their own path, which is respected.
-static func use() -> void:
-	if GameState.save_path == OLD:
-		GameState.save_path = PATH
-
-
-static func release() -> void:
-	if GameState.save_path == PATH:
-		GameState.save_path = OLD
-
-
-## Plays a cutscene of the 3D game.
+## Plays a cutscene.
 static func tell_story(id: String) -> void:
 	GameState.story = id
 	GameState.go_to(STORY)

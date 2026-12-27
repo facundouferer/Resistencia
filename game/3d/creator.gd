@@ -1,5 +1,13 @@
-extends "res://scripts/creator.gd"
-## Character creation with the real person of the 3D game. Dragging the mouse turns them.
+extends Control
+## Character creation among the racks of the clothing shop. Dragging the mouse turns the person.
+
+const BODIES := ["Mujer", "Hombre"]
+const OPTIONS := {
+	"body": ["Personaje", 2],
+	"skin": ["Piel", 4],
+	"hair": ["Cabello", 5],
+	"clothes": ["Ropa", 5],
+}
 
 var _person := Person.new()
 var _angle := 0.35
@@ -8,12 +16,34 @@ var _is_dragging := false
 
 func _ready() -> void:
 	_build_room()
-	super()
+	for key: String in OPTIONS:
+		_button(key, 48, _next.bind(key))
+	_button("Start", 56, _start).text = "Empezar"
+	_refresh()
+	$Options/body.grab_focus()
+
+
+func _button(id: String, height: float, action: Callable) -> Button:
+	var button := Button.new()
+	button.name = id
+	button.custom_minimum_size = Vector2(300, height)
+	button.pressed.connect(action)
+	$Options.add_child(button)
+	return button
+
+
+func _next(key: String) -> void:
+	var look: Dictionary = GameState.data.look
+	Sound.play("ui")
+	look[key] = (int(look[key]) + 1) % int(OPTIONS[key][1])
+	_refresh()
 
 
 func _refresh() -> void:
-	super()
 	var look: Dictionary = GameState.data.look
+	for key: String in OPTIONS:
+		var value: String = BODIES[int(look.body)] if key == "body" else str(int(look[key]) + 1)
+		($Options.get_node(key) as Button).text = "%s: %s" % [OPTIONS[key][0], value]
 	_person.dress(Hero.BODIES[int(look.body)], Hero.dyes(look), 0.15)
 
 
@@ -32,10 +62,6 @@ func _gui_input(event: InputEvent) -> void:
 		_is_dragging = event.pressed
 	elif event is InputEventMouseMotion and _is_dragging:
 		_angle += event.relative.x * 0.01
-
-
-func _draw() -> void:
-	pass
 
 
 func _build_room() -> void:
