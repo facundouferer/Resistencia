@@ -36,6 +36,7 @@ Videojuego en Godot 4.7.2 para Mac y Windows. Está en migración de 2D lateral 
 - Los bloqueos son recursos `GateData` en `game/3d/data/`.
 - Lo que se usa con E hereda de `UsePoint`. Lo que tapa al personaje hereda de `Fadeable`.
 - El nombre del nodo identifica al objeto en la partida (`street/Machete`): no renombrar nodos ya publicados.
+- `Person` es el cuerpo de todos: modelos y movimientos de `game/3d/people/`, que se generan con `tools/people.py` y no se editan a mano (ver `docs/ASSETS.md`).
 - En los `.tscn`, los colores se escriben `Color(r, g, b, a)`; la forma hexadecimal no carga.
 
 La organización del código actual está en `docs/arquitectura.md`.

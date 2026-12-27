@@ -175,7 +175,7 @@ func _dodge() -> bool:
 	await _frames(6)
 	var was_safe := _hero.is_invulnerable()
 	Input.action_release("dodge")
-	await _frames(12)
+	await _frames(26)
 	var distance := from.distance_to(_hero.global_position)
 	Input.action_press("dodge")
 	await _frames(3)

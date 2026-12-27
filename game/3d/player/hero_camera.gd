@@ -5,7 +5,7 @@ extends Camera3D
 @export var target: Node3D
 ## Degrees below the horizon.
 @export_range(45.0, 50.0) var pitch := 48.0
-@export var distance := 13.0
+@export var distance := 10.0
 @export var smoothing := 7.0
 
 var _focus := Vector3.ZERO

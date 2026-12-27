@@ -2,7 +2,7 @@
 
 Documento de seguimiento para pasar Resistencia de juego lateral en pixel art a juego 3D con cámara alta y estructura metroidvania.
 
-**Estado:** Fase 0 aprobada el 26 de diciembre de 2026. Fases 1 y 2 terminadas en código; falta que Facundo juegue la peatonal. Desde esa fecha se avanza sin pedir aprobación entre fases.
+**Estado:** Fase 0 aprobada el 26 de diciembre de 2026. Fases 1 y 2 terminadas. Fase 3 en curso: la peatonal ya usa personas realistas. Desde esa fecha se avanza sin pedir aprobación entre fases.
 
 ## Punto de partida
 
@@ -18,6 +18,17 @@ Documento de seguimiento para pasar Resistencia de juego lateral en pixel art a 
 La historia, las misiones, los diálogos, el reloj, la supervivencia, la mochila, las mejoras y el sonido casi no dependen de 2D y se pueden conservar. Se rehace lo que se ve y lo que ocupa espacio: movimiento, pelea, enemigos, zonas y cinemáticas.
 
 El mayor cambio de diseño está en tres zonas basadas en trepar o saltar (edificio inundado, terrazas y río), en el garfio y en dos líneas de diálogo.
+
+## Fase 3: personajes
+
+- **Hecho:** protagonista mujer u hombre con los tonos de piel, pelo y ropa del creador; cuatro Lapachos distintos, reconocibles por el rosa de la ropa, y chicos cautivos. Animaciones capturadas de personas reales y pies que no patinan (menos de 2 cm por paso).
+- **Falta:** Ignacio, sobrevivientes y la vista previa 3D en el creador.
+- La cámara pasó de 19 a 10 metros para que se vean las personas.
+- El esquive ahora es una rodada de 0,46 s y 3,4 m; antes duraba 0,28 s. El tiempo sin recibir daño no cambió.
+- La ropa y el pelo no son piezas sueltas: cambian de color, no de forma.
+- Cuadros por segundo en una Mac M1 a 1280×720: 172–257 en Baja, 82–136 en Media y 42–85 en Alta. El valor más bajo es el arranque. Falta medir en Windows.
+
+![Pelea en la peatonal](capturas/personajes-3d.jpg)
 
 ## Inventario y clasificación
 
@@ -168,7 +179,7 @@ game/
 | Riesgo | Cómo se reduce |
 |---|---|
 | El movimiento realista depende de animaciones de terceros y de ajustarlas bien | Probar un personaje con quieto, caminar, correr y golpear antes de encargar toda la lista |
-| Los archivos de Mixamo no se pueden publicar sueltos: el uso en juegos es libre, pero la copia de las preguntas frecuentes en el foro de Adobe prohíbe distribuir los archivos originales | Dejarlos fuera de Git, porque el repositorio es público. Confirmar los términos antes de usarlos |
+| Los archivos de Mixamo no se pueden publicar sueltos | Resuelto: se usan Rocketbox (MIT) y Quaternius (CC0), que sí se pueden redistribuir |
 | El juego puede no ser divertido en 3D | La Fase 2 es una sola zona completa, y se decide ahí |
 | Rediseñar tres zonas de plataformas puede costar más que las otras siete | Se hacen en la Fase 4, después de validar la peatonal |
 | Pocas luces con sombra alcanzan para bajar los cuadros por segundo | Medir en la Fase 1 y limitar cuántas dan sombra |

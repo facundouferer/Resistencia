@@ -2,8 +2,14 @@ class_name Raider
 extends CharacterBody3D
 ## Lapachos raider: patrols, chases on sight, raises the club as a warning and strikes.
 
+## The tribe is made of all kinds of people. The lapacho pink of their clothes tells who they are.
+const LOOKS := ["Delivery_Male_01", "Male_Adult_18", "Male_Adult_06", "Male_Adult_04"]
+const DYES := [Color("6e2f4a"), Color("85506a"), Color("5a2540"), Color("8a4a66")]
+
 enum State { PATROL, CHASE, WARN, STRIKE, REST, STUNNED, DOWN }
 
+## Which of LOOKS, or -1 to pick one by name.
+@export var look := -1
 @export var max_health := 3
 @export var damage := 1
 @export var scrap := 1
@@ -39,8 +45,8 @@ func _ready() -> void:
 	add_child(_path)
 	_path.path_desired_distance = 0.6
 	_path.target_desired_distance = 0.6
-	person.dress(Color("a9713f"), Color("241c1a"), Color("5b4a3a"), Color("3a3f36"))
-	_wear_flower()
+	var number := absi(hash(name)) % LOOKS.size() if look < 0 else look
+	person.dress(LOOKS[number], {"clothes": DYES[number]}, 0.75)
 	person.hold(_club())
 	reset()
 
@@ -165,14 +171,14 @@ func _chase(delta: float) -> Vector3:
 	if _gap(hero) < reach * 0.85 and _lost == 0.0:
 		_face_hero()
 		_enter(State.WARN, warn_time)
-		person.play(&"windup", warn_time * 1.4)
+		person.play(&"windup", warn_time)
 		Sound.play("windup")
 		return Vector3.ZERO
 	return _way_to(hero.global_position) * chase_speed
 
 
 func _strike() -> void:
-	person.play(&"slash", 0.4)
+	person.play(&"strike")
 	Sound.play("slash")
 	_enter(State.STRIKE, 0.35)
 	var hero := _hero()
@@ -216,11 +222,3 @@ func _club() -> Node3D:
 	var club := Node3D.new()
 	Shapes.tube(club, 0.075, 0.035, 0.75, Vector3(0, -0.3, 0), Color("5b4030"), 6)
 	return club
-
-
-## Pink lapacho blossom, the sign of the tribe.
-func _wear_flower() -> void:
-	for i in 5:
-		var angle := i * TAU / 5.0
-		Shapes.ball(person.chest(), Vector3(0.09, 0.09, 0.04), Vector3(-0.08 + cos(angle) * 0.055, 0.38 + sin(angle) * 0.055, -0.15), Color("e87aa8"), 6)
-	Shapes.box(person.chest(), Vector3(0.4, 0.07, 0.27), Vector3(0, 0.1, 0), Color("c9578a"))

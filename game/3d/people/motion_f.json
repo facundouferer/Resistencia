@@ -1,0 +1,212 @@
+{
+ "hips": 0.923,
+ "idle": {
+  "seconds": 2.667,
+  "speed": 0.0,
+  "strike": 0.033,
+  "loops": true,
+  "travel": [
+   0.0,
+   0.0,
+   0.0
+  ]
+ },
+ "look": {
+  "seconds": 11.233,
+  "speed": 0.0,
+  "strike": 4.367,
+  "loops": true,
+  "travel": [
+   0.0,
+   0.0,
+   0.0
+  ]
+ },
+ "angry": {
+  "seconds": 23.833,
+  "speed": 0.0,
+  "strike": 18.233,
+  "loops": true,
+  "travel": [
+   0.0,
+   0.0,
+   0.0
+  ]
+ },
+ "walk": {
+  "seconds": 1.233,
+  "speed": 1.295,
+  "strike": 0.467,
+  "loops": true,
+  "travel": [
+   0.0,
+   -1.6,
+   0.0
+  ]
+ },
+ "run": {
+  "seconds": 0.833,
+  "speed": 3.157,
+  "strike": 0.333,
+  "loops": true,
+  "travel": [
+   0.0,
+   -2.63,
+   0.0
+  ]
+ },
+ "sprint": {
+  "seconds": 0.7,
+  "speed": 5.379,
+  "strike": 0.267,
+  "loops": true,
+  "travel": [
+   0.0,
+   -3.77,
+   0.0
+  ]
+ },
+ "crouch": {
+  "seconds": 9.933,
+  "speed": 0.0,
+  "strike": 2.367,
+  "loops": true,
+  "travel": [
+   0.0,
+   0.0,
+   0.0
+  ]
+ },
+ "tied": {
+  "seconds": 9.933,
+  "speed": 0.0,
+  "strike": 2.567,
+  "loops": true,
+  "travel": [
+   0.0,
+   0.0,
+   0.0
+  ]
+ },
+ "punch": {
+  "seconds": 1.0,
+  "speed": 0.0,
+  "strike": 0.2,
+  "loops": false,
+  "travel": [
+   0.0,
+   0.0,
+   0.0
+  ]
+ },
+ "jab": {
+  "seconds": 0.867,
+  "speed": 0.0,
+  "strike": 0.167,
+  "loops": false,
+  "travel": [
+   0.0,
+   0.0,
+   0.0
+  ]
+ },
+ "slash": {
+  "seconds": 1.533,
+  "speed": 0.0,
+  "strike": 0.4,
+  "loops": false,
+  "travel": [
+   0.0,
+   0.0,
+   0.0
+  ]
+ },
+ "guard": {
+  "seconds": 1.667,
+  "speed": 0.0,
+  "strike": 1.133,
+  "loops": true,
+  "travel": [
+   -0.0,
+   0.0,
+   0.0
+  ]
+ },
+ "hurt": {
+  "seconds": 0.333,
+  "speed": 0.0,
+  "strike": 0.067,
+  "loops": false,
+  "travel": [
+   0.0,
+   0.03,
+   0.0
+  ]
+ },
+ "die": {
+  "seconds": 2.4,
+  "speed": 0.0,
+  "strike": 1.0,
+  "loops": false,
+  "travel": [
+   0.01,
+   0.46,
+   0.0
+  ]
+ },
+ "roll": {
+  "seconds": 1.467,
+  "speed": 0.0,
+  "strike": 0.067,
+  "loops": false,
+  "travel": [
+   0.02,
+   -0.1,
+   0.0
+  ]
+ },
+ "pick": {
+  "seconds": 0.833,
+  "speed": 0.0,
+  "strike": 0.167,
+  "loops": false,
+  "travel": [
+   0.0,
+   0.0,
+   0.0
+  ]
+ },
+ "use": {
+  "seconds": 2.0,
+  "speed": 0.0,
+  "strike": 0.133,
+  "loops": false,
+  "travel": [
+   0.0,
+   0.0,
+   0.0
+  ]
+ },
+ "kneel": {
+  "seconds": 5.2,
+  "speed": 0.0,
+  "strike": 4.4,
+  "loops": true,
+  "travel": [
+   0.0,
+   0.0,
+   0.0
+  ]
+ },
+ "crouch_walk": {
+  "seconds": 2.0,
+  "speed": 0.0,
+  "strike": 0.6,
+  "loops": true,
+  "travel": [
+   0.0,
+   0.0,
+   0.0
+  ]
+ }
+}

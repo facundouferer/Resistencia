@@ -1,259 +1,222 @@
 class_name Person
 extends Node3D
-## Provisional human body, 1.76 m tall, made of simple shapes. It only shows what it is told:
-## replace it with a real model by keeping `dress`, `advance`, `play` and `set_pose`.
-## The supporting foot moves back exactly as fast as the body moves forward, so it never slides.
+## A real-looking human: body, clothes and captured motion. It only knows how to look;
+## whoever owns it says how fast it goes and what it does. The body faces -Z.
 
-const THIGH := 0.42
-const SHIN := 0.42
-const ANKLE := 0.08
-const HIP_WIDTH := 0.11
-const SHOULDER := Vector3(0.21, 0.5, 0.0)
+const FOLDER := "res://3d/people/"
+## Actions: clip, first second, last second, rate. Rate 0 fits the clip in the time given to `play`.
+const ACTIONS := {
+	&"punch": ["punch", 0.05, 0.75, 1.2],
+	&"slash": ["slash", 0.18, 1.1, 1.3],
+	&"windup": ["slash", 0.0, 0.32, 0.0],
+	&"strike": ["slash", 0.32, 1.25, 1.2],
+	&"hurt": ["hurt", 0.0, 0.33, 0.85],
+	&"dodge": ["roll", 0.12, 1.15, 0.0],
+	&"pick": ["pick", 0.0, 0.83, 1.3],
+	&"use": ["use", 0.0, 1.4, 1.2],
+}
+## Poses that last: "" walks and runs.
+const POSES := {&"": "move", &"down": "die", &"tied": "tied", &"crouch": "crouch"}
+## Real tones for the choices of the character creator, in the same order.
+const SKINS := [Color("e0b294"), Color("c68f69"), Color("99633f"), Color("5e3a26")]
+const HAIRS := [Color("38241a"), Color("6e4526"), Color("b8935a"), Color("84351c"), Color("8f8c88")]
+const CLOTHES := [Color("7c3631"), Color("3a5068"), Color("94783f"), Color("54486a"), Color("a5a196")]
+const SHADER := preload("res://3d/visuals/person.gdshader")
+## In the hand bone X runs along the fingers and Z towards the thumb: things are held across the
+## palm, pointing forward and a little down.
+const GRIP := Transform3D(Vector3(0, -1, 0), Vector3(-0.35, 0, -0.94), Vector3(0.94, 0, -0.35), Vector3(0.08, 0.03, 0))
+## Height of the toes, over the ground, up to which a foot carries weight.
+const PLANTED := 0.012
+const GAITS := ["idle", "walk", "run", "sprint"]
 
-## Height relative to an adult.
-@export var tallness := 1.0
+static var _libraries := {}
+static var _facts := {}
 
-var _phase := 0.0
-var _speed := 0.0
-var _action := &""
-var _action_left := 0.0
-var _action_seconds := 1.0
+var _sex := "f"
+var _skeleton: Skeleton3D
+var _tree: AnimationTree
+var _clip: AnimationNodeAnimation
+var _held: BoneAttachment3D
 var _pose := &""
-## The last pose, still visible while it fades.
-var _shown_pose := &""
-var _pose_blend := 0.0
-
-var _body: Node3D
-var _torso: Node3D
-var _head: Node3D
-var _arms: Array[Node3D] = []
-var _legs: Array[Node3D] = []
-var _hand: Node3D
-var _feet := [Vector3.ZERO, Vector3.ZERO]
-var _planted := -1
+var _size := 1.0
 
 
-func _ready() -> void:
-	if _body == null:
-		dress(Color("bd7a4a"), Color("4a332a"), Color("e85a52"))
+## `who` is a file of the people folder. `dyes` may have "skin", "hair" and "clothes".
+## Must be called before anything else.
+func dress(who: String, dyes := {}, dirt := 0.3) -> void:
+	for child in get_children():
+		child.free()
+	var body: Node3D = (load(FOLDER + who + ".glb") as PackedScene).instantiate()
+	body.rotation.y = PI
+	add_child(body)
+	_paint(body, who, dyes, dirt)
+	_sex = "f" if who.contains("Female") else "m"
+	_skeleton = body.find_children("*", "Skeleton3D")[0]
+	_load_motion(_sex)
+	# Shorter people move their hips less.
+	_size = _skeleton.get_bone_global_rest(_skeleton.find_bone("Hips")).origin.y / float(_facts[_sex].hips)
+	_skeleton.motion_scale = _size
+	_held = BoneAttachment3D.new()
+	_held.bone_name = "RightHand"
+	_skeleton.add_child(_held)
+	_build_tree(body)
+	_tree.advance(randf() * 2.0)
 
 
-func dress(skin: Color, hair: Color, clothes: Color, trousers := Color("39424f"), long_hair := false) -> void:
-	if _body:
-		_body.free()
-	_arms.clear()
-	_legs.clear()
-	scale = Vector3.ONE * tallness
-	_body = _joint(self, Vector3(0, THIGH + SHIN + ANKLE, 0))
-	for side: float in [-1.0, 1.0]:
-		var hip := _joint(_body, Vector3(side * HIP_WIDTH, 0, 0))
-		_limb(hip, 0.085, 0.065, THIGH, trousers)
-		var knee := _joint(hip, Vector3(0, -THIGH, 0))
-		_limb(knee, 0.062, 0.045, SHIN, trousers.darkened(0.12))
-		var ankle := _joint(knee, Vector3(0, -SHIN, 0))
-		Shapes.box(ankle, Vector3(0.1, 0.08, 0.26), Vector3(0, -0.04, -0.06), Color("2b2422"))
-		_legs.append(hip)
-	Shapes.ball(_body, Vector3(0.34, 0.24, 0.24), Vector3(0, 0.03, 0), trousers)
-	_torso = _joint(_body, Vector3(0, 0.05, 0))
-	Shapes.tube(_torso, 0.13, 0.19, 0.46, Vector3(0, 0.26, 0), clothes).scale.z = 0.68
-	Shapes.ball(_torso, Vector3(0.44, 0.16, 0.24), Vector3(0, 0.48, 0), clothes)
-	for side: float in [-1.0, 1.0]:
-		var shoulder := _joint(_torso, SHOULDER * Vector3(side, 1, 1))
-		_limb(shoulder, 0.055, 0.045, 0.28, clothes.darkened(0.08))
-		var elbow := _joint(shoulder, Vector3(0, -0.28, 0))
-		_limb(elbow, 0.042, 0.034, 0.25, skin)
-		var hand := _joint(elbow, Vector3(0, -0.29, 0))
-		Shapes.ball(hand, Vector3(0.08, 0.11, 0.09), Vector3.ZERO, skin, 6)
-		_arms.append(shoulder)
-		_hand = hand
-	Shapes.tube(_torso, 0.055, 0.05, 0.12, Vector3(0, 0.58, 0), skin)
-	_head = _joint(_torso, Vector3(0, 0.62, 0))
-	Shapes.ball(_head, Vector3(0.185, 0.25, 0.215), Vector3(0, 0.12, 0), skin, 10)
-	if hair.a > 0.0:
-		Shapes.ball(_head, Vector3(0.205, 0.2, 0.225), Vector3(0, 0.165, 0.025), hair, 10)
-		if long_hair:
-			Shapes.ball(_head, Vector3(0.19, 0.3, 0.1), Vector3(0, 0.03, 0.1), hair, 8)
-	_show()
-
-
-## Puts something in the right hand.
+## Puts something in the right hand, or empties it with null.
 func hold(item: Node3D) -> void:
-	for child in _hand.get_children():
-		if child.is_in_group("held"):
-			child.free()
+	for child in _held.get_children():
+		child.free()
 	if item:
-		item.add_to_group("held")
-		_hand.add_child(item)
+		_held.add_child(item)
+		item.transform = GRIP
 
 
-## Moves the legs. `speed` is metres per second along the way the body faces.
+## Moves the body. `speed` is metres per second along the way it faces.
 func advance(speed: float, delta: float) -> void:
-	_speed = speed
-	if absf(speed) > 0.05:
-		_phase = fposmod(_phase + speed * delta / (_stride() * tallness), 1.0)
-	_action_left = maxf(_action_left - delta, 0.0)
-	_pose_blend = move_toward(_pose_blend, 1.0 if _pose else 0.0, delta * 5.0)
-	_show()
+	var pace := absf(speed) / _size
+	_tree.set("parameters/move/blend_position", pace)
+	_tree.set("parameters/pace/scale", _rate(pace) * signf(speed) if pace > 0.05 else 1.0)
+	_tree.advance(delta)
 
 
-## Plays "punch", "slash", "windup", "hurt", "dodge" or "pick" once.
-func play(action: StringName, seconds: float) -> void:
-	_action = action
-	_action_seconds = seconds
-	_action_left = seconds
+## Plays an action of ACTIONS once, over whatever the body is doing.
+func play(action: StringName, seconds := 0.0) -> void:
+	var data: Array = ACTIONS[action]
+	_clip.animation = "people/" + data[0]
+	_clip.start_offset = data[1]
+	_clip.timeline_length = data[2] - data[1]
+	_tree.set("parameters/speed/scale", data[3] if data[3] else (data[2] - data[1]) / seconds)
+	_tree.set("parameters/act/request", AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE)
 
 
-## Holds "down", "tied" or "crouch" until it is set to "".
+## Holds a pose of POSES until it is set to "".
 func set_pose(pose: StringName) -> void:
+	if pose == _pose or _tree == null:
+		return
 	_pose = pose
-	if pose:
-		_shown_pose = pose
+	_tree.set("parameters/act/request", AnimationNodeOneShot.ONE_SHOT_REQUEST_FADE_OUT)
+	_tree.set("parameters/pose/transition_request", POSES[pose])
 
-## Where to pin things on the clothes.
-func chest() -> Node3D:
-	return _torso
+
+func _paint(body: Node3D, who: String, dyes: Dictionary, dirt: float) -> void:
+	var means: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(FOLDER + who + ".json"))
+	for mesh: MeshInstance3D in body.find_children("*", "MeshInstance3D"):
+		for i in mesh.mesh.get_surface_count():
+			var plain: BaseMaterial3D = mesh.mesh.surface_get_material(i)
+			var part := plain.resource_name.get_slice(".", 0)
+			var made := ShaderMaterial.new()
+			made.shader = SHADER
+			made.set_shader_parameter("photo", plain.albedo_texture)
+			made.set_shader_parameter("relief", plain.normal_texture)
+			made.set_shader_parameter("rough", plain.roughness)
+			made.set_shader_parameter("dirt", dirt)
+			made.set_shader_parameter("is_hair", part == "opacity")
+			if part != "opacity":
+				made.set_shader_parameter("parts", load("%s%s_mask_%s.png" % [FOLDER, who, part]))
+			for key: String in dyes:
+				made.set_shader_parameter(key, dyes[key])
+				if means.has(key):
+					made.set_shader_parameter(key + "_mean", Vector3(means[key][0], means[key][1], means[key][2]))
+			mesh.set_surface_override_material(i, made)
+
+
+func skeleton() -> Skeleton3D:
+	return _skeleton
 
 
 ## 0 left, 1 right, or -1 when no foot carries the weight.
 func planted_foot() -> int:
-	return _planted
+	var heights := [foot_position(0).y, foot_position(1).y]
+	var lowest := 0 if heights[0] < heights[1] else 1
+	return lowest if heights[lowest] - global_position.y < PLANTED * _size else -1
 
 
 func foot_position(foot: int) -> Vector3:
-	return global_transform * (_feet[foot] as Vector3)
+	var bone := _skeleton.find_bone(["LeftToes", "RightToes"][foot])
+	return _skeleton.global_transform * _skeleton.get_bone_global_pose(bone).origin
 
 
-func _stride() -> float:
-	return lerpf(1.15, 2.7, clampf(inverse_lerp(1.0, 6.0, absf(_speed)), 0.0, 1.0))
+## How much faster than captured the gait must go so that the feet do not slide.
+func _rate(pace: float) -> float:
+	var facts: Dictionary = _facts[_sex]
+	for i in GAITS.size() - 1:
+		var slow: Dictionary = facts[GAITS[i]]
+		var fast: Dictionary = facts[GAITS[i + 1]]
+		if pace > fast.speed and i < GAITS.size() - 2:
+			continue
+		var mix := clampf(inverse_lerp(slow.speed, fast.speed, pace), 0.0, 1.0)
+		var stride := lerpf(slow.speed * slow.seconds, fast.speed * fast.seconds, mix)
+		return pace * lerpf(slow.seconds, fast.seconds, mix) / stride
+	return 1.0
 
 
-func _show() -> void:
-	var pace := clampf(absf(_speed) / tallness / 1.2, 0.0, 1.0)
-	var run := clampf(inverse_lerp(2.2, 5.0, absf(_speed)), 0.0, 1.0)
-	var support := lerpf(0.62, 0.3, clampf(inverse_lerp(1.0, 6.0, absf(_speed)), 0.0, 1.0))
-	var breath := sin(Time.get_ticks_msec() / 620.0) * 0.012
-	var bob := absf(sin(_phase * TAU)) * (0.02 + 0.045 * run) * pace
-	_body.position = Vector3(0, THIGH + SHIN + ANKLE - 0.035 - 0.035 * pace + bob, 0)
-	_body.rotation = Vector3.ZERO
-	_torso.rotation = Vector3(-0.05 - 0.2 * run * pace, sin(_phase * TAU) * 0.13 * pace, 0)
-	_head.rotation = Vector3(0.1 * run + breath, -_torso.rotation.y, 0)
-	_planted = -1
-	for i in 2:
-		_step(i, fposmod(_phase + 0.5 * i, 1.0), support, pace, run)
-		var swing := sin((_phase + 0.5 * i) * TAU) * (0.45 + 0.35 * run) * pace
-		_arm(i, swing, 0.2 + 1.2 * run * pace, 0.09)
-	_show_action()
-	_show_pose()
-
-
-func _step(i: int, phase: float, support: float, pace: float, run: float) -> void:
-	var reach := _stride() * support / 2.0
-	var foot := Vector3((HIP_WIDTH if i else -HIP_WIDTH), 0, 0)
-	if pace > 0.05:
-		if phase < support:
-			foot.z = lerpf(-reach, reach, phase / support)
-			if phase > support * 0.08 and phase < support * 0.92:
-				_planted = i
-		else:
-			var swing := (phase - support) / (1.0 - support)
-			foot.z = lerpf(reach, -reach, smoothstep(0.0, 1.0, swing))
-			foot.y = sin(swing * PI) * (0.1 + 0.2 * run) * pace
-	_feet[i] = foot
-	_aim_leg(i, foot)
-
-
-## Bends hip and knee so the ankle reaches the foot.
-func _aim_leg(i: int, foot: Vector3) -> void:
-	var hip := _legs[i]
-	var knee: Node3D = hip.get_child(1)
-	var ankle: Node3D = knee.get_child(1)
-	var to := foot + Vector3(0, ANKLE, 0) - _body.position - hip.position
-	var length := clampf(Vector2(to.y, to.z).length(), 0.2, THIGH + SHIN - 0.001)
-	var bend := PI - acos((THIGH * THIGH + SHIN * SHIN - length * length) / (2.0 * THIGH * SHIN))
-	var lead := acos((THIGH * THIGH + length * length - SHIN * SHIN) / (2.0 * THIGH * length))
-	hip.rotation.x = atan2(-to.z, -to.y) + lead
-	knee.rotation.x = -bend
-	ankle.rotation.x = -hip.rotation.x - knee.rotation.x - clampf(foot.y * 2.0, 0.0, 0.6)
-
-
-func _arm(i: int, lift: float, bend: float, spread: float) -> void:
-	_arms[i].rotation = Vector3(lift, 0, spread * (1.0 if i else -1.0))
-	(_arms[i].get_child(1) as Node3D).rotation.x = bend
-
-
-func _show_action() -> void:
-	if _action_left <= 0.0:
+## Motion shared by everybody of the same sex. Only turns are kept, plus the movement of the hips,
+## so that a clip never changes the length of a limb.
+static func _load_motion(sex: String) -> void:
+	if _libraries.has(sex):
 		return
-	var t := 1.0 - _action_left / _action_seconds
-	var hit := smoothstep(0.12, 0.34, t) * (1.0 - smoothstep(0.5, 1.0, t))
-	match _action:
-		&"punch":
-			_torso.rotation += Vector3(-0.12, 0.65, 0) * hit
-			_arm(1, lerpf(0.5, 1.5, hit), lerpf(2.0, 0.1, hit), 0.05)
-			_arm(0, 0.8, 1.9, 0.1)
-		&"slash":
-			var cut := smoothstep(0.18, 0.5, t)
-			_torso.rotation.y += lerpf(-0.6, 0.7, cut) * (1.0 - smoothstep(0.7, 1.0, t))
-			_arm(1, lerpf(2.6, 0.5, cut), lerpf(0.9, 0.15, cut), lerpf(0.5, -0.35, cut))
-		&"windup":
-			var raised := smoothstep(0.0, 0.5, t)
-			_torso.rotation += Vector3(0.12, -0.45, 0) * raised
-			_arm(1, 2.7 * raised, 0.9 * raised, 0.35)
-		&"hurt":
-			var jolt := 1.0 - smoothstep(0.1, 1.0, t)
-			_torso.rotation.x += 0.45 * jolt
-			_head.rotation.x += 0.3 * jolt
-			_arm(0, 0.5 * jolt, 0.9, 0.5 * jolt)
-			_arm(1, 0.4 * jolt, 0.8, 0.5 * jolt)
-		&"dodge":
-			var low := sin(t * PI)
-			_lower(0.26 * low)
-			_torso.rotation.x -= 0.75 * low
-			_arm(0, -0.5 * low, 1.3, 0.2)
-			_arm(1, -0.5 * low, 1.3, 0.2)
-		&"pick":
-			var down := sin(t * PI)
-			_lower(0.34 * down)
-			_torso.rotation.x -= 0.85 * down
-			_arm(1, 0.9 * down, 0.1, 0.05)
+	var facts: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(FOLDER + "motion_%s.json" % sex))
+	var scene: Node = (load(FOLDER + "motion_%s.glb" % sex) as PackedScene).instantiate()
+	var source: AnimationPlayer = scene.find_children("*", "AnimationPlayer")[0]
+	var library := AnimationLibrary.new()
+	for title in source.get_animation_list():
+		var clip: Animation = source.get_animation(title).duplicate()
+		for i in range(clip.get_track_count() - 1, -1, -1):
+			var is_hips := str(clip.track_get_path(i)).ends_with(":Hips")
+			var type := clip.track_get_type(i)
+			if type == Animation.TYPE_SCALE_3D or (type == Animation.TYPE_POSITION_3D and not is_hips):
+				clip.remove_track(i)
+		clip.loop_mode = Animation.LOOP_LINEAR if facts[title].loops else Animation.LOOP_NONE
+		library.add_animation(title, clip)
+	scene.free()
+	_libraries[sex] = library
+	_facts[sex] = facts
 
 
-func _show_pose() -> void:
-	if _pose_blend <= 0.0:
-		return
-	var k := smoothstep(0.0, 1.0, _pose_blend)
-	match _shown_pose:
-		&"down":
-			_body.rotation.x = PI / 2.0 * k
-			_body.position.y = lerpf(_body.position.y, 0.16, k)
-			for leg in _legs:
-				leg.rotation.x = lerpf(leg.rotation.x, 0.15, k)
-				(leg.get_child(1) as Node3D).rotation.x = -0.3 * k
-			_arm(0, 0.3, 0.3, 0.8 * k)
-			_arm(1, -0.2, 0.5, 1.0 * k)
-		&"tied":
-			_lower(0.52 * k)
-			_torso.rotation.x = -0.25 * k + sin(Time.get_ticks_msec() / 300.0) * 0.03
-			_arm(0, -0.75 * k, 0.5, -0.25)
-			_arm(1, -0.75 * k, 0.5, -0.25)
-		&"crouch":
-			_lower(0.3 * k)
-			_torso.rotation.x -= 0.5 * k
+func _build_tree(body: Node3D) -> void:
+	var tree := AnimationNodeBlendTree.new()
+	var move := AnimationNodeBlendSpace1D.new()
+	move.max_space = 10.0
+	move.sync_mode = AnimationNodeBlendSpace1D.SYNC_MODE_CYCLIC_MUTABLE
+	for gait: String in GAITS:
+		move.add_blend_point(_animation(gait), _facts[_sex][gait].speed, -1, gait)
+	tree.add_node(&"move", move)
+	tree.add_node(&"pace", AnimationNodeTimeScale.new())
+	tree.connect_node(&"pace", 0, &"move")
+	var pose := AnimationNodeTransition.new()
+	pose.xfade_time = 0.18
+	pose.input_count = POSES.size()
+	tree.add_node(&"pose", pose)
+	for i in POSES.size():
+		var title: String = POSES.values()[i]
+		pose.set_input_name(i, title)
+		if title != "move":
+			tree.add_node(title, _animation(title))
+		tree.connect_node(&"pose", i, &"pace" if title == "move" else StringName(title))
+	_clip = _animation("punch")
+	_clip.use_custom_timeline = true
+	_clip.stretch_time_scale = false
+	tree.add_node(&"clip", _clip)
+	tree.add_node(&"speed", AnimationNodeTimeScale.new())
+	tree.connect_node(&"speed", 0, &"clip")
+	var act := AnimationNodeOneShot.new()
+	act.fadein_time = 0.06
+	act.fadeout_time = 0.2
+	tree.add_node(&"act", act)
+	tree.connect_node(&"act", 0, &"pose")
+	tree.connect_node(&"act", 1, &"speed")
+	tree.connect_node(&"output", 0, &"act")
+	_tree = AnimationTree.new()
+	_tree.add_animation_library("people", _libraries[_sex])
+	_tree.tree_root = tree
+	_tree.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
+	body.add_child(_tree)
+	_tree.root_node = _tree.get_path_to(body)
+	_tree.active = true
 
 
-## Bends the knees, keeping both feet where they are.
-func _lower(amount: float) -> void:
-	_body.position.y -= amount
-	for i in 2:
-		_aim_leg(i, _feet[i])
-
-
-func _joint(parent: Node3D, at: Vector3) -> Node3D:
-	var joint := Node3D.new()
-	joint.position = at
-	parent.add_child(joint)
-	return joint
-
-
-func _limb(parent: Node3D, top: float, bottom: float, length: float, color: Color) -> void:
-	Shapes.tube(parent, bottom, top, length, Vector3(0, -length / 2.0, 0), color)
+static func _animation(clip: String) -> AnimationNodeAnimation:
+	var node := AnimationNodeAnimation.new()
+	node.animation = "people/" + clip
+	return node

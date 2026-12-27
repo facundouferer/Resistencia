@@ -9,6 +9,8 @@ signal died
 ## Emitted when the ropes from the opening scene break.
 signal freed
 
+## Mother or father, as in the character creator.
+const BODIES := ["Female_Adult_08", "Male_Adult_20"]
 const PULLS_TO_BREAK_FREE := 6
 const STEP_DISTANCE := 1.35
 
@@ -21,8 +23,8 @@ const STEP_DISTANCE := 1.35
 @export var gravity := 24.0
 
 @export_group("Dodge")
-@export var dodge_speed := 11.0
-@export var dodge_time := 0.28
+@export var dodge_speed := 7.4
+@export var dodge_time := 0.46
 @export var dodge_pause := 0.45
 ## Seconds without damage from the start of the dodge.
 @export var dodge_safe := 0.26
@@ -78,10 +80,9 @@ func _ready() -> void:
 	add_to_group("hero")
 	_spawn = global_position
 	var look: Dictionary = GameState.data.look
-	person.dress(
-		CharacterArt.SKINS[int(look.skin)], CharacterArt.HAIRS[int(look.hair)],
-		CharacterArt.CLOTHES[int(look.clothes)], Color("39424f"), int(look.body) == 0
-	)
+	person.dress(BODIES[int(look.body)], {
+		"skin": Person.SKINS[int(look.skin)], "hair": Person.HAIRS[int(look.hair)], "clothes": Person.CLOTHES[int(look.clothes)],
+	})
 	backpack.changed.connect(_show_tool)
 	vitals.died.connect(_die)
 	survival.starving.connect(lose_health.bind(1))

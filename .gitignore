@@ -4,3 +4,7 @@ __pycache__/
 
 # Mixamo originals cannot be redistributed.
 game/assets/mixamo/
+
+# Textures that Godot extracts from the character models when importing.
+game/3d/people/*.webp
+game/3d/people/*.webp.import
