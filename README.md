@@ -1,6 +1,6 @@
 # Resistencia
 
-Videojuego 2D de plataformas, pelea y supervivencia, hecho en Godot para Mac y Windows. Transcurre en una Resistencia (Chaco, Argentina) futura, inundada y tomada por la selva. Una madre o un padre busca a su hijo, secuestrado por Los Lapachos, una tribu esclavista liderada por Ignacio.
+Videojuego de exploración, pelea y supervivencia, hecho en Godot para Mac y Windows. Transcurre en una Resistencia (Chaco, Argentina) futura, inundada y tomada por la selva. Una madre o un padre busca a su hijo, secuestrado por Los Lapachos, una tribu esclavista liderada por Ignacio.
 
 ![La peatonal](docs/media/peatonal.png)
 
@@ -10,7 +10,7 @@ Videojuego 2D de plataformas, pelea y supervivencia, hecho en Godot para Mac y W
 
 El capítulo uno se puede jugar entero, con seis misiones. Falta que una persona lo juegue de punta a punta para medir la duración y la dificultad. El detalle está en [avance.md](docs/avance.md).
 
-El juego está en migración a 3D. Se abre la versión 2D, y desde su menú «Probar la versión 3D» lleva al capítulo uno en 3D. El plan y el estado están en [MIGRACION_3D.md](docs/MIGRACION_3D.md).
+El juego está en migración a 3D y abre en esa versión, con el capítulo uno completo. Desde el menú, «Volver al juego 2D» lleva a la versión anterior. El plan y el estado están en [MIGRACION_3D.md](docs/MIGRACION_3D.md).
 
 ## Documentación
 
@@ -35,7 +35,7 @@ Los comandos siguientes se ejecutan desde la raíz del repositorio. En Mac, `god
 
 ## Abrir el juego
 
-En una copia recién clonada, primero hay que importar los recursos:
+En una copia recién clonada, primero hay que importar los recursos. La primera vez tarda unos 4 minutos:
 
 ```bash
 godot --headless --path game --import
@@ -45,10 +45,10 @@ godot --headless --path game --import
 godot --path game
 ```
 
-Para entrar directo a la versión 3D:
+Para entrar directo a la versión 2D:
 
 ```bash
-godot --path game res://3d/start.tscn
+godot --path game res://scenes/title.tscn
 ```
 
 ## Probar
@@ -64,6 +64,14 @@ godot --headless --fixed-fps 60 --path game res://tests/test_story_3d.tscn
 ```
 
 Para ir más rápido, en el primer comando se pueden correr tres partes a la vez agregando al final `-- 1/3`, `-- 2/3` y `-- 3/3`.
+
+Si se corren dos copias del proyecto a la vez, cada una necesita su propia carpeta `HOME`: comparten los archivos de prueba.
+
+Para medir el rendimiento de cada barrio (abre una ventana):
+
+```bash
+godot --path game --disable-vsync res://tests/measure_3d.tscn -- levels=1 size=1920x1080
+```
 
 ## Generar los instalables
 

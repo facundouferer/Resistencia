@@ -41,6 +41,7 @@ Videojuego en Godot 4.7.2 para Mac y Windows. Está en migración de 2D lateral 
 - El nombre del nodo identifica al objeto en la partida (`street/Machete`): no renombrar nodos ya publicados.
 - Los jefes heredan de `Boss3D` y los sobrevivientes son `SurvivorPoint`. Los diálogos salen de `conversations.gd`.
 - `Person` es el cuerpo de todos: modelos y movimientos de `game/3d/people/`, que se generan con `tools/people.py` y no se editan a mano (ver `docs/ASSETS.md`).
+- Las texturas nuevas se importan comprimidas y a 1024 píxeles (`importer_defaults` en `project.godot`). No activar `shader_baker` al exportar.
 - En los `.tscn`, los colores se escriben `Color(r, g, b, a)`; la forma hexadecimal no carga.
 
 La organización del código actual está en `docs/arquitectura.md`.
@@ -71,6 +72,12 @@ Se ejecutan desde la raíz. En esta Mac, Godot está en `/Applications/Godot.app
 
 ```bash
 /Applications/Godot.app/Contents/MacOS/Godot --path game
+```
+
+Medir el rendimiento:
+
+```bash
+/Applications/Godot.app/Contents/MacOS/Godot --path game --disable-vsync res://tests/measure_3d.tscn -- levels=1 size=1920x1080
 ```
 
 Los comandos para exportar están en `README.md`.

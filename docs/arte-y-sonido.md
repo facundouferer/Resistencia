@@ -7,6 +7,7 @@ Todo es original y se genera con Python, sin bibliotecas externas. Los resultado
 | `tools/characters.py` | Personajes, y el archivo `game/scripts/clips.gd` |
 | `tools/scenery.py` | Fondos, pisos, objetos y efectos visuales |
 | `tools/audio.py` | Música, ambiente y efectos |
+| `tools/noise.py` | Manchas de paredes y pisos del 3D, `game/3d/visuals/noise.png` |
 | `tools/pixel.py` | Base común: volúmenes con sombra, contornos y PNG |
 | `tools/motion.py` | Base común: movimiento humano |
 

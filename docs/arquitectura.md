@@ -15,7 +15,7 @@ game/         Proyecto de Godot
   export/     Instalables (fuera de Git)
 ```
 
-El juego usa una resolución base de 1280 × 720 y el renderizador `gl_compatibility`. El código y los comentarios están en inglés; los textos que ve el jugador, en español.
+El juego usa una resolución base de 1280 × 720 y el renderizador `Forward+`. El código y los comentarios están en inglés; los textos que ve el jugador, en español.
 
 ## Servicios globales
 
