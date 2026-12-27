@@ -1,0 +1,156 @@
+# Builds the Mac and Windows games. A tag such as v0.3.0 also publishes them as a release.
+# Started by hand, it only builds and checks.
+name: Installers
+
+on:
+  push:
+    tags: ["v*.*.*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Naming bash also makes a command fail when any part of its pipe fails.
+defaults:
+  run:
+    shell: bash
+
+env:
+  GODOT: https://github.com/godotengine/godot/releases/download/4.7.2-stable
+  EDITOR_SHA256: cadd3204e728a35d3f13adb7fd0d7902636b79f6b95c40c265eb73b6c35329e4
+  TEMPLATES_SHA256: f298490b8d44d934be425a5a65a51bf15f422428b229a06a6e11d9ffea248011
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Keep Godot between runs
+        id: godot
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/godot
+            ~/.local/share/godot/export_templates
+          key: godot-${{ env.EDITOR_SHA256 }}-${{ env.TEMPLATES_SHA256 }}
+
+      - name: Download Godot
+        if: steps.godot.outputs.cache-hit != 'true'
+        run: |
+          curl -fsSL --retry 3 -o editor.zip "$GODOT/Godot_v4.7.2-stable_linux.x86_64.zip"
+          curl -fsSL --retry 3 -o templates.zip "$GODOT/Godot_v4.7.2-stable_export_templates.tpz"
+          echo "$EDITOR_SHA256  editor.zip" | sha256sum --check
+          echo "$TEMPLATES_SHA256  templates.zip" | sha256sum --check
+          folder=~/.local/share/godot/export_templates/4.7.2.stable
+          mkdir -p ~/godot "$folder"
+          unzip -q editor.zip -d ~/godot
+          mv ~/godot/Godot_v4.7.2-stable_linux.x86_64 ~/godot/godot
+          unzip -q -j templates.zip templates/version.txt templates/macos.zip 'templates/windows_release_x86_64*' -d "$folder"
+          rm editor.zip templates.zip
+
+      # Compressing the photos of the characters takes several minutes.
+      - name: Keep imported files between runs
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            game/.godot
+            game/3d/people/*.webp
+            game/3d/people/*.webp.import
+          key: import-${{ hashFiles('game/project.godot', 'game/**/*.import', 'game/3d/people/*.glb') }}
+
+      # The first pass takes the photos out of the models and the second one finds them.
+      - name: Import
+        run: |
+          ~/godot/godot --headless --path game --import
+          ~/godot/godot --headless --path game --import 2>&1 | tee import.log
+          ! grep -E "SCRIPT ERROR|Parse Error" import.log
+
+      - name: Test
+        run: |
+          for scene in test_3d test_chapter test_story_3d; do
+            ~/godot/godot --headless --fixed-fps 60 --path game "res://tests/$scene.tscn"
+          done
+
+      - name: Write the version of the tag
+        if: github.ref_type == 'tag'
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          sed -i -E "s#^(application/(short_)?version)=.*#\1=\"$version\"#" game/export_presets.cfg
+
+      - name: Export
+        run: |
+          mkdir -p game/export/macos game/export/windows out
+          ~/godot/godot --headless --path game --export-release macOS export/macos/Resistencia.zip
+          ~/godot/godot --headless --path game --export-release Windows export/windows/Resistencia.exe
+          mv game/export/macos/Resistencia.zip out/Resistencia-mac.zip
+          mv game/export/windows/Resistencia.exe out/Resistencia-windows.exe
+          ls -l out
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: installers
+          path: out
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 7
+
+  # These machines have no graphics card, so the game opens without drawing.
+  open-on-windows:
+    needs: build
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: installers
+      - name: Open the game
+        shell: pwsh
+        run: |
+          $log = Join-Path $PWD game.log
+          $game = Start-Process .\Resistencia-windows.exe -ArgumentList "--headless", "--quit-after", "120", "--log-file", "`"$log`"" -PassThru
+          if (-not $game.WaitForExit(120000)) { $game.Kill(); throw "The game did not close" }
+          Get-Content $log
+          if ($game.ExitCode -ne 0) { throw "The game ended with code $($game.ExitCode)" }
+          if (-not (Select-String -Path $log -Pattern "Godot Engine" -Quiet)) { throw "The game did not start" }
+          if (Select-String -Path $log -Pattern "SCRIPT ERROR" -Quiet) { throw "The game has script errors" }
+
+  open-on-mac:
+    needs: build
+    runs-on: macos-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: installers
+      - name: Open the game
+        run: |
+          ditto -xk Resistencia-mac.zip app
+          codesign --verify --deep app/Resistencia.app
+          app/Resistencia.app/Contents/MacOS/Resistencia --headless --quit-after 120 2>&1 | tee game.log
+          grep -q "Godot Engine" game.log
+          ! grep "SCRIPT ERROR" game.log
+
+  publish:
+    if: github.ref_type == 'tag'
+    needs: [build, open-on-windows, open-on-mac]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: installers
+          path: out
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" --verify-tag --title "Resistencia ${GITHUB_REF_NAME#v}" \
+            --notes-file .github/release-notes.md \
+            out/Resistencia-windows.exe out/Resistencia-mac.zip \
+            game/3d/people/LICENSE-Rocketbox.md game/3d/people/LICENSE-Quaternius.txt

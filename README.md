@@ -4,6 +4,15 @@ Videojuego de exploración, pelea y supervivencia, hecho en Godot para Mac y Win
 
 ![El capítulo uno](docs/capturas/capitulo-uno-3d.jpg)
 
+## Descargar y jugar
+
+[![Descargar para Windows](docs/botones/windows.svg)](https://github.com/facundouferer/Resistencia/releases/latest/download/Resistencia-windows.exe) [![Descargar para Mac](docs/botones/mac.svg)](https://github.com/facundouferer/Resistencia/releases/latest/download/Resistencia-mac.zip)
+
+- **Windows:** abrir el archivo descargado con doble clic. No hay que instalar nada. La primera vez puede aparecer «Windows protegió su PC», porque el juego no está firmado: tocar «Más información» y después «Ejecutar de todas formas».
+- **Mac:** descomprimir el archivo y abrir `Resistencia.app`. Si macOS lo bloquea: Ajustes del Sistema → Privacidad y seguridad → «Abrir igualmente».
+
+Los botones bajan siempre la última versión. Las anteriores están en [Releases](https://github.com/facundouferer/Resistencia/releases).
+
 ## Estado
 
 El capítulo uno se puede jugar entero, con seis misiones. Falta que una persona lo juegue de punta a punta para medir la duración y la dificultad. El detalle está en [avance.md](docs/avance.md).
@@ -63,7 +72,18 @@ Para medir el rendimiento de cada barrio (abre una ventana):
 godot --path game --disable-vsync res://tests/measure_3d.tscn -- levels=1 size=1920x1080
 ```
 
-## Generar los instalables
+## Publicar una versión
+
+GitHub arma y publica los instalables al subir una etiqueta con el número de versión:
+
+```bash
+git tag v0.3.0
+git push origin v0.3.0
+```
+
+Antes de publicar corre las pruebas y abre el juego en un Windows y un Mac de GitHub, sin mostrar imagen. Si algo falla, no publica nada. El avance se ve en [Actions](https://github.com/facundouferer/Resistencia/actions).
+
+## Generar los instalables en esta computadora
 
 ```bash
 mkdir -p game/export/macos game/export/windows
@@ -77,4 +97,4 @@ godot --headless --path game --export-release macOS export/macos/Resistencia.zip
 godot --headless --path game --export-release Windows export/windows/Resistencia.exe
 ```
 
-Los instalables no se guardan en Git: pesan mucho y se regeneran con estos comandos. La versión de Mac no está notarizada, así que macOS puede bloquearla la primera vez; se habilita en Ajustes del Sistema → Privacidad y seguridad → «Abrir igualmente».
+Los instalables no se guardan en Git: pesan mucho y se regeneran con estos comandos.

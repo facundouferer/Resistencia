@@ -15,6 +15,10 @@
 - **Fase 5 (2026-12-27):** la ciudad abre en medio segundo y el juego anda más del doble de rápido en pantallas grandes. El juego abre en la versión 3D. Instalables 0.2.0 para Mac y Windows.
 - **Retiro del 2D (2026-12-27):** se borraron las escenas, los scripts, los dibujos, las pruebas y los generadores del juego lateral. Sigue completo en la etiqueta `ultima-version-2d`. Lo que todavía no está en 3D quedó anotado en `docs/pendiente-del-2d.md`.
 
+### Descargas
+
+- **2026-12-27:** botones de descarga en el README y publicación automática de los instalables al subir una etiqueta de versión.
+
 ## 0.1.0 (2026-12-24)
 
 - Juego lateral en 2D con el capítulo uno: seis misiones, diez zonas, dos jefes, cinemáticas, música original y versiones para Mac y Windows.

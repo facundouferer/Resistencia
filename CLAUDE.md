@@ -75,4 +75,6 @@ Medir el rendimiento:
 /Applications/Godot.app/Contents/MacOS/Godot --path game --disable-vsync res://tests/measure_3d.tscn -- levels=1 size=1920x1080
 ```
 
+Al subir una etiqueta `vX.Y.Z`, `.github/workflows/installers.yml` prueba, exporta y publica los instalables. Subirla solo si Facundo lo pide.
+
 Los comandos para exportar están en `README.md`.
