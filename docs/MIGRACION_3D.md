@@ -217,6 +217,7 @@ Cada una tiene una recomendación. Con «sí a todo» alcanza para avanzar.
 | 2026-12-26 | Facundo aprueba la Fase 0, sin salto y con `Forward+`, y pide avanzar sin aprobar cada fase. Las demás preguntas siguen la recomendación |
 | 2026-12-26 | Fase 1: personaje, cámara, transparencia, calidad gráfica y pruebas |
 | 2026-12-26 | Fase 2: peatonal jugable en `game/3d/world/street.tscn` |
+| 2026-12-26 | Facundo juega la peatonal: el escenario puede quedar así, pero los personajes tienen que parecer reales. Aprueba las descargas y lo necesario para terminar el juego |
 
 ### Cierre de la Fase 2
 
@@ -224,7 +225,7 @@ Cada una tiene una recomendación. Con «sí a todo» alcanza para avanzar.
 
 **Decidido.**
 
-- Estilo: formas simples con materiales desgastados, hojas y luz cuidada, sin texturas ni packs. [Versión simple](capturas/peatonal-3d-simple.jpg), [noche](capturas/peatonal-3d.jpg) y [día](capturas/peatonal-3d-dia.jpg). Falta la opinión de Facundo.
+- Estilo: formas simples con materiales desgastados, hojas y luz cuidada, sin texturas ni packs. [Versión simple](capturas/peatonal-3d-simple.jpg), [noche](capturas/peatonal-3d.jpg) y [día](capturas/peatonal-3d-dia.jpg). Facundo lo aceptó para el escenario.
 - La partida 3D se guarda en `user://save_3d.json`. La del 2D se puede traer y el archivo original solo se lee.
 - La salida a la plaza queda cerrada con un aviso hasta la Fase 4.
 
