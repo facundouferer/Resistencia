@@ -2,7 +2,7 @@
 
 Documento de seguimiento para pasar Resistencia de juego lateral en pixel art a juego 3D con cámara alta y estructura metroidvania.
 
-**Estado:** Fase 0 aprobada el 26 de diciembre de 2026. Fase 1 en curso. Desde esa fecha se avanza sin pedir aprobación entre fases.
+**Estado:** Fase 0 aprobada el 26 de diciembre de 2026. Fases 1 y 2 terminadas en código; falta que Facundo juegue la peatonal. Desde esa fecha se avanza sin pedir aprobación entre fases.
 
 ## Punto de partida
 
@@ -215,6 +215,22 @@ Cada una tiene una recomendación. Con «sí a todo» alcanza para avanzar.
 | 2026-12-26 | Facundo pide llevar el juego a 3D por fases y decide seguir sin el prototipo |
 | 2026-12-26 | Fase 0: etiqueta `antes-de-3d`, línea de base verificada y este diagnóstico |
 | 2026-12-26 | Facundo aprueba la Fase 0, sin salto y con `Forward+`, y pide avanzar sin aprobar cada fase. Las demás preguntas siguen la recomendación |
+| 2026-12-26 | Fase 1: personaje, cámara, transparencia, calidad gráfica y pruebas |
+| 2026-12-26 | Fase 2: peatonal jugable en `game/3d/world/street.tscn` |
+
+### Cierre de la Fase 2
+
+**Hecho.** Refugio, tres pasajes, callejón trasero, local con el machete, lianas, persiana que se abre solo desde atrás, Lapacho común, pelea, mochila, necesidades, día y noche, mapa y guardado. Las 32 pruebas 3D y las 57 del 2D pasan. Un recorrido automático busca el machete, corta las lianas y vuelve por el atajo en 35 segundos, sin enemigos.
+
+**Decidido.**
+
+- Estilo: formas simples con materiales desgastados, hojas y luz cuidada, sin texturas ni packs. [Versión simple](capturas/peatonal-3d-simple.jpg), [noche](capturas/peatonal-3d.jpg) y [día](capturas/peatonal-3d-dia.jpg). Falta la opinión de Facundo.
+- La partida 3D se guarda en `user://save_3d.json`. La del 2D se puede traer y el archivo original solo se lee.
+- La salida a la plaza queda cerrada con un aviso hasta la Fase 4.
+
+**Medido** en una Mac con M1, a 1280 × 720 y noche, sin límite de cuadros: Baja, 147 a 207 por segundo; Media, 73 a 107; Alta, 62 a 92. Al entrar hay una pausa mientras se preparan los materiales. No se midió en Windows.
+
+**Falta.** Jugarla para saber si es divertida, probar un mando real, el diálogo de Tito y la puerta a las terrazas (Fase 4), y los modelos y animaciones definitivos (Fase 3, ver [ASSETS.md](ASSETS.md)).
 
 ## Fuentes
 

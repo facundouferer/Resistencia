@@ -1,3 +1,6 @@
 .DS_Store
 __pycache__/
 *.pyc
+
+# Mixamo originals cannot be redistributed.
+game/assets/mixamo/

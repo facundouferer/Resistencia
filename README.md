@@ -10,7 +10,7 @@ Videojuego 2D de plataformas, pelea y supervivencia, hecho en Godot para Mac y W
 
 El capítulo uno se puede jugar entero, con seis misiones. Falta que una persona lo juegue de punta a punta para medir la duración y la dificultad. El detalle está en [avance.md](docs/avance.md).
 
-El juego está en migración a 3D. Lo que se abre hoy sigue siendo la versión 2D. El plan y el estado están en [MIGRACION_3D.md](docs/MIGRACION_3D.md).
+El juego está en migración a 3D. Se abre la versión 2D, y desde su menú «Probar la versión 3D» lleva a la peatonal 3D. El plan y el estado están en [MIGRACION_3D.md](docs/MIGRACION_3D.md).
 
 ## Documentación
 
@@ -21,6 +21,7 @@ El juego está en migración a 3D. Lo que se abre hoy sigue siendo la versión 2
 | [Arquitectura](docs/arquitectura.md) | Cómo está organizado el código y cómo agregar contenido |
 | [Arte y sonido](docs/arte-y-sonido.md) | Cómo se generan los dibujos, el movimiento humano y la música |
 | [Migración a 3D](docs/MIGRACION_3D.md) | Diagnóstico, arquitectura propuesta, fases y preguntas |
+| [Assets](docs/ASSETS.md) | Origen y licencia de los recursos externos |
 | [Avance](docs/avance.md) | Qué se hizo, qué se probó, decisiones y pendientes |
 | [Cambios](CHANGELOG.md) | Historial de versiones |
 | [Registro de tareas](odd/tasks/resistencia-game.md) | Pedidos textuales, tareas y evidencias (en inglés) |
@@ -44,13 +45,23 @@ godot --headless --path game --import
 godot --path game
 ```
 
+Para entrar directo a la versión 3D:
+
+```bash
+godot --path game res://3d/start.tscn
+```
+
 ## Probar
 
 ```bash
 godot --headless --fixed-fps 60 --path game res://tests/test_runner.tscn
 ```
 
-Para ir más rápido, se pueden correr tres partes a la vez agregando al final `-- 1/3`, `-- 2/3` y `-- 3/3`.
+```bash
+godot --headless --fixed-fps 60 --path game res://tests/test_3d.tscn
+```
+
+Para ir más rápido, en el primer comando se pueden correr tres partes a la vez agregando al final `-- 1/3`, `-- 2/3` y `-- 3/3`.
 
 ## Generar los instalables
 

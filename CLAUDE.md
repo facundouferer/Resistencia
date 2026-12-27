@@ -27,6 +27,16 @@ Videojuego en Godot 4.7.2 para Mac y Windows. Está en migración de 2D lateral 
 - Los objetos de la mochila se guardan por número: agregar los nuevos al final de `Backpack.Item`.
 - `scripts/clips.gd` se genera con `tools/characters.py` y no se edita a mano.
 
+### Versión 3D
+
+- Está en `game/3d/`: `player`, `enemies`, `world`, `visuals` y `data`. La lógica compartida con el 2D sigue en `game/scripts/`.
+- Escala: 1 metro son 50 píxeles del 2D. La cámara mira desde +Z hacia −Z.
+- `district.gd` une personaje, reloj, luz, pantalla, misiones y mapa. Un barrio nuevo es otra escena con ese script y otro `id`.
+- Los bloqueos son recursos `GateData` en `game/3d/data/`.
+- Lo que se usa con E hereda de `UsePoint`. Lo que tapa al personaje hereda de `Fadeable`.
+- El nombre del nodo identifica al objeto en la partida (`street/Machete`): no renombrar nodos ya publicados.
+- En los `.tscn`, los colores se escriben `Color(r, g, b, a)`; la forma hexadecimal no carga.
+
 La organización del código actual está en `docs/arquitectura.md`.
 
 ## Comandos
@@ -39,6 +49,10 @@ Se ejecutan desde la raíz. En esta Mac, Godot está en `/Applications/Godot.app
 
 ```bash
 /Applications/Godot.app/Contents/MacOS/Godot --headless --fixed-fps 60 --path game res://tests/test_runner.tscn
+```
+
+```bash
+/Applications/Godot.app/Contents/MacOS/Godot --headless --fixed-fps 60 --path game res://tests/test_3d.tscn
 ```
 
 ```bash
