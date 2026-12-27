@@ -105,7 +105,7 @@ func way(delta: float) -> Vector3:
 	if _stuck > PATIENCE:
 		_arrive()
 		return Vector3.ZERO
-	return _flat(_route[0]).normalized() * clampf(left / 0.5, 0.3, 1.0)
+	return _flat(_route[0]).normalized() * clampf(left / (2.6 if hero.is_afloat else 0.5), 0.3, 1.0)
 
 
 func _follow_button(delta: float) -> void:
@@ -126,18 +126,39 @@ func _arrive() -> void:
 
 
 func _walk_to(spot: Vector2) -> void:
-	var camera := hero.camera
-	var floor_plane := Plane(Vector3.UP, hero.global_position.y)
-	var hit: Variant = floor_plane.intersects_ray(camera.project_ray_origin(spot), camera.project_ray_normal(spot))
+	var from := hero.camera.project_ray_origin(spot)
+	var way_down := hero.camera.project_ray_normal(spot)
+	var hit: Variant = _ground_at(from, way_down)
+	if hit == null:
+		hit = Plane(Vector3.UP, hero.global_position.y).intersects_ray(from, way_down)
 	if hit != null:
 		_go(hit)
+
+
+## The floor, stairs or water seen there, through walls and roofs.
+func _ground_at(from: Vector3, way_down: Vector3) -> Variant:
+	var query := PhysicsRayQueryParameters3D.create(from, from + way_down * 80.0, 1 | Gate.LAYER)
+	var skipped: Array[RID] = []
+	for i in 12:
+		query.exclude = skipped
+		var hit := get_world_3d().direct_space_state.intersect_ray(query)
+		if hit.is_empty():
+			return null
+		var is_wall := hit.collider is Fadeable and not (hit.collider is Piece and (hit.collider as Piece).is_floor)
+		if not is_wall and not hit.collider is Water and hit.normal.y > 0.7:
+			return hit.position
+		skipped.append(hit.rid)
+	return null
 
 
 func _go(goal: Vector3) -> void:
 	_goal = goal
 	_route = NavigationServer3D.map_get_path(get_world_3d().navigation_map, hero.global_position, goal, true)
-	if _route.is_empty():
+	# Paths only cover the ground. In the boat the hero goes straight.
+	if _route.is_empty() or hero.is_afloat:
 		_route = PackedVector3Array([goal])
+	elif hero.is_over_water(goal):
+		_route.append(goal)
 	_stuck = 0.0
 	_closest = INF
 	_is_walking = true

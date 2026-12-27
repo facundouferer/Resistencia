@@ -27,6 +27,8 @@ enum State { PATROL, CHASE, WARN, STRIKE, REST, STUNNED, DOWN }
 @export var patience := 4.0
 
 var health := 0
+## Something to break when the hero is not in sight, like the radio.
+var target: Node3D
 
 var _state := State.PATROL
 var _left := 0.0
@@ -34,6 +36,9 @@ var _facing := Vector3.BACK
 var _is_going_out := true
 var _lost := 0.0
 var _hold := 0.0
+var _target_wait := 0.0
+## Moves without turning, to step back while looking at the hero.
+var _keeps_facing := false
 var _path := NavigationAgent3D.new()
 
 @onready var person: Person = $Person
@@ -45,8 +50,10 @@ func _ready() -> void:
 	add_child(_path)
 	_path.path_desired_distance = 0.6
 	_path.target_desired_distance = 0.6
+	# The baked paths float over the ground, more so on the stairs.
+	_path.path_height_offset = 0.5
 	_dress()
-	person.hold(_club())
+	person.hold(_tool())
 	reset()
 
 
@@ -107,15 +114,13 @@ func take_damage(amount: int, from: Vector3) -> void:
 
 func sees_hero() -> bool:
 	var hero := _hero()
-	if hero == null:
+	if hero == null or hero.is_hidden():
 		return false
 	var to := hero.global_position - global_position
 	var distance := to.length()
 	if distance > sight or (distance > hearing and _facing.dot(to / distance) < 0.35):
 		return false
-	var eyes := global_position + Vector3(0, 1.5, 0)
-	var query := PhysicsRayQueryParameters3D.create(eyes, hero.global_position + Vector3(0, 1.2, 0), 1 | Gate.LAYER)
-	return get_world_3d().direct_space_state.intersect_ray(query).is_empty()
+	return Sight.is_clear(self, hero, 1.5)
 
 
 func _physics_process(delta: float) -> void:
@@ -128,6 +133,8 @@ func _physics_process(delta: float) -> void:
 
 ## Decides, and answers the velocity it wants.
 func _act(delta: float) -> Vector3:
+	if is_instance_valid(target) and _state in [State.PATROL, State.CHASE] and not sees_hero():
+		return _attack_target(delta)
 	var wish := Vector3.ZERO
 	match _state:
 		State.PATROL:
@@ -154,10 +161,28 @@ func _move(wish: Vector3, delta: float) -> void:
 	var flat := Vector3(velocity.x, 0, velocity.z).move_toward(wish, 18.0 * delta)
 	velocity = Vector3(flat.x, 0.0 if is_on_floor() and velocity.y <= 0.0 else velocity.y - 24.0 * delta, flat.z)
 	move_and_slide()
-	if wish:
-		_facing = wish.normalized()
+	if wish and not _keeps_facing:
+		_look(wish.normalized())
 	person.rotation.y = lerp_angle(person.rotation.y, atan2(-_facing.x, -_facing.z), 1.0 - exp(-10.0 * delta))
 	person.advance(Vector2(velocity.x, velocity.z).dot(Vector2(_facing.x, _facing.z)), delta)
+
+
+func _attack_target(delta: float) -> Vector3:
+	_target_wait -= delta
+	var to := target.global_position - global_position
+	if to.length() > 1.5:
+		return _way_to(target.global_position) * chase_speed
+	_look(Vector3(to.x, 0, to.z).normalized())
+	if _target_wait <= 0.0:
+		_target_wait = 1.2
+		person.play(&"strike")
+		target.call("take_hit")
+	return Vector3.ZERO
+
+
+## Turns to a direction. Heavy enemies take their time.
+func _look(way: Vector3) -> void:
+	_facing = way
 
 
 func _patrol() -> Vector3:
@@ -181,7 +206,7 @@ func _chase(delta: float) -> Vector3:
 	if hero == null or _lost > patience:
 		_enter(State.PATROL, 0.0)
 		return Vector3.ZERO
-	if _gap(hero) < reach * 0.85 and _lost == 0.0:
+	if _gap(hero) < reach * 0.85 and _lost == 0.0 and Sight.is_clear(self, hero):
 		_face_hero()
 		_enter(State.WARN, warn_time)
 		person.play(&"windup", warn_time)
@@ -195,7 +220,7 @@ func _strike() -> void:
 	Sound.play("slash")
 	_enter(State.STRIKE, 0.35)
 	var hero := _hero()
-	if hero == null or _gap(hero) > reach:
+	if hero == null or _gap(hero) > reach or not Sight.is_clear(self, hero):
 		return
 	if _facing.dot((hero.global_position - global_position).normalized()) > 0.4:
 		hero.take_damage(damage, global_position)
@@ -210,7 +235,7 @@ func _face_hero() -> void:
 	var hero := _hero()
 	if hero:
 		var to := hero.global_position - global_position
-		_facing = Vector3(to.x, 0, to.z).normalized()
+		_look(Vector3(to.x, 0, to.z).normalized())
 
 
 func _gap(hero: Hero) -> float:
@@ -231,7 +256,7 @@ func _hero() -> Hero:
 	return get_tree().get_first_node_in_group("hero")
 
 
-func _club() -> Node3D:
+func _tool() -> Node3D:
 	var club := Node3D.new()
 	Shapes.tube(club, 0.075, 0.035, 0.75, Vector3(0, -0.3, 0), Color("5b4030"), 6)
 	return club

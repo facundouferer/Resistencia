@@ -24,6 +24,10 @@ const STEP_DISTANCE := 1.35
 @export var turning := 13.0
 @export var gravity := 24.0
 
+## Rowing over flooded ground.
+@export var row_speed := 4.4
+@export var row_acceleration := 7.0
+
 @export_group("Dodge")
 @export var dodge_speed := 7.4
 @export var dodge_time := 0.46
@@ -53,13 +57,18 @@ const STEP_DISTANCE := 1.35
 
 @export_group("")
 ## Falling below this height returns the hero to the last safe place.
-@export var lowest := -8.0
+@export var lowest := -30.0
 
 ## Horizontal direction the hero looks at.
 var facing := Vector3.FORWARD
 var bound := false
 
-var _spawn := Vector3.ZERO
+## Where the hero wakes up after dying or falling.
+var home := Vector3.ZERO
+## Crossing water in the boat. Nobody fights nor rolls there.
+var is_afloat := false
+
+var _boat := Boat.hull()
 var _dodge_left := 0.0
 var _dodge_wait := 0.0
 var _safe_left := 0.0
@@ -85,7 +94,9 @@ var pointer := Pointer.new(self)
 func _ready() -> void:
 	add_to_group("hero")
 	add_child(pointer)
-	_spawn = global_position
+	add_child(_boat)
+	_boat.hide()
+	home = global_position
 	var look: Dictionary = GameState.data.look
 	person.dress(BODIES[int(look.body)], dyes(look))
 	backpack.changed.connect(_show_tool)
@@ -111,14 +122,16 @@ func _physics_process(delta: float) -> void:
 	_dodge_wait = maxf(_dodge_wait - delta, 0.0)
 	_safe_left = maxf(_safe_left - delta, 0.0)
 	_wish = _read_wish(delta)
-	_fight(delta)
+	_float()
+	if not is_afloat:
+		_fight(delta)
 	_steer(delta)
 	_fall(delta)
 	move_and_slide()
 	_make_steps(delta)
 	_use_items()
 	_turn(delta)
-	person.advance(Vector2(velocity.x, velocity.z).length(), delta)
+	_pose(delta)
 	person.visible = int(_blink_left * 16.0) % 2 == 0
 	if global_position.y < lowest:
 		respawn()
@@ -126,14 +139,14 @@ func _physics_process(delta: float) -> void:
 
 func start_at(point: Vector3) -> void:
 	global_position = point
-	_spawn = point
+	home = point
 	pointer.stop()
 	camera.snap()
 
 
 func respawn() -> void:
 	velocity = Vector3.ZERO
-	start_at(_spawn)
+	start_at(home)
 
 
 func collect(item: Backpack.Item, amount := 1) -> void:
@@ -167,10 +180,17 @@ func nearby_usable() -> Node3D:
 	var best_gap := INF
 	for thing: Node3D in get_tree().get_nodes_in_group("usables"):
 		var gap: float = thing.gap_to(global_position)
-		if gap < best_gap and gap <= (1.7 if thing is Gate else (thing as UsePoint).reach):
+		if gap < best_gap and gap <= thing.reach:
 			best = thing
 			best_gap = gap
 	return best
+
+
+## Nobody sees who stays still, or goes slowly, among the tall weeds.
+func is_hidden() -> bool:
+	if is_afloat or _attack_left > 0.0 or Vector2(velocity.x, velocity.z).length() > slow_speed + 0.2:
+		return false
+	return get_tree().get_nodes_in_group("hideouts").any(func(weeds: Hideout3D) -> bool: return weeds.covers(global_position))
 
 
 func is_dodging() -> bool:
@@ -192,6 +212,9 @@ func _read_wish(delta: float) -> Vector3:
 
 func _steer(delta: float) -> void:
 	var wish := _wish
+	if is_afloat:
+		_row(wish, delta)
+		return
 	if Input.is_action_just_pressed("dodge") and _dodge_left <= 0.0 and _dodge_wait <= 0.0:
 		_dodge(wish)
 	if _dodge_left > 0.0:
@@ -205,6 +228,41 @@ func _steer(delta: float) -> void:
 	velocity = Vector3(flat.x, velocity.y, flat.z)
 	if wish and _attack_left <= 0.0:
 		facing = wish.normalized()
+
+
+func _row(wish: Vector3, delta: float) -> void:
+	var flat := Vector3(velocity.x, 0, velocity.z).move_toward(wish * row_speed, row_acceleration * delta)
+	velocity = Vector3(flat.x, velocity.y, flat.z)
+	if wish:
+		facing = wish.normalized()
+
+
+func is_over_water(point: Vector3) -> bool:
+	return get_tree().get_nodes_in_group("water").any(func(water: Water) -> bool: return water.covers(point))
+
+
+## Gets into the boat over water, and out of it on the shore.
+func _float() -> void:
+	if is_over_water(global_position) == is_afloat:
+		return
+	is_afloat = not is_afloat
+	_boat.visible = is_afloat
+	_dodge_left = 0.0
+	_attack_left = 0.0
+	person.position.y = 0.16 if is_afloat else 0.0
+	person.set_pose(&"crouch" if is_afloat else &"")
+	Sound.play("jump")
+
+
+func _pose(delta: float) -> void:
+	var speed := Vector2(velocity.x, velocity.z).length()
+	if is_afloat:
+		_boat.rotation.y = person.rotation.y
+		_boat.position.y = 0.03 + sin(Time.get_ticks_msec() / 500.0) * 0.02
+		person.advance(0.0, delta)
+		return
+	person.set_pose(&"crouch" if speed < 0.1 and is_hidden() else &"")
+	person.advance(speed, delta)
 
 
 func _dodge(wish: Vector3) -> void:
@@ -236,7 +294,7 @@ func _fight(delta: float) -> void:
 		return
 	var has_machete := backpack.has(Backpack.Item.MACHETE)
 	for raider: Raider in get_tree().get_nodes_in_group("raiders"):
-		if raider in _hit or raider.is_down() or not _reaches(raider.global_position):
+		if raider in _hit or raider.is_down() or not _reaches(raider.global_position) or not Sight.is_clear(self, raider):
 			continue
 		_hit.append(raider)
 		raider.take_damage(vitals.machete_damage if has_machete else vitals.attack_damage, global_position)
@@ -326,7 +384,7 @@ func _use_items() -> void:
 
 
 func _make_steps(delta: float) -> void:
-	if not is_on_floor() or _dodge_left > 0.0:
+	if not is_on_floor() or _dodge_left > 0.0 or is_afloat:
 		return
 	_walked += Vector2(velocity.x, velocity.z).length() * delta
 	if _walked >= STEP_DISTANCE:
