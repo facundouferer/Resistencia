@@ -54,5 +54,5 @@ offset_top = -350.0
 offset_right = 620.0
 offset_bottom = -320.0
 theme_override_font_sizes/font_size = 16
-text = "Espacio: seguir"
+text = "Espacio o clic: seguir"
 horizontal_alignment = 2

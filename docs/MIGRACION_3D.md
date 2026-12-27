@@ -25,6 +25,7 @@ El mayor cambio de diseño está en tres zonas basadas en trepar o saltar (edifi
 - **Falta:** Ignacio, sobrevivientes y la vista previa 3D en el creador.
 - La cámara pasó de 19 a 10 metros para que se vean las personas.
 - El esquive ahora es una rodada de 0,46 s y 3,4 m; antes duraba 0,28 s. El tiempo sin recibir daño no cambió.
+- **Mouse:** `Pointer` decide qué significa cada clic. El botón izquierdo camina o pega según dónde se toque, porque no puede hacer las dos cosas en el mismo lugar. El zoom va de 6 a 16 metros.
 - La ropa y el pelo no son piezas sueltas: cambian de color, no de forma.
 - Cuadros por segundo en una Mac M1 a 1280×720: 172–257 en Baja, 82–136 en Media y 42–85 en Alta. El valor más bajo es el arranque. Falta medir en Windows.
 

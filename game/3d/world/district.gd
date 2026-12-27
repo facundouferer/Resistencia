@@ -44,7 +44,7 @@ func _ready() -> void:
 	map_view.explored = explored
 	_hud.add_child(map_view)
 	_place_texts()
-	_hud.get_node("Controls").text = "Mover: WASD   Despacio: Shift   Esquivar: Espacio   Pegar: J   Usar: E   Comer: 1   Beber: 2   Mapa: Tab   Sonido: M"
+	_hud.get_node("Controls").text = "Mover: WASD o clic   Pegar: J o clic   Usar: E o clic derecho   Zoom: rueda   Despacio: Shift   Esquivar: Espacio   Comer: 1   Beber: 2   Mapa: Tab   Sonido: M"
 	Sound.play_music(music)
 	Sound.play_ambience(true)
 	GameState.apply(_hero, _clock)
@@ -92,7 +92,7 @@ func _connect_hero() -> void:
 func _physics_process(_delta: float) -> void:
 	explored.reveal(_hero.global_position)
 	var target: Node3D = null if _hero.bound else _hero.nearby_usable()
-	_hud.show_prompt("E: " + target.prompt if target else "")
+	_hud.show_prompt("E o clic derecho: " + target.prompt if target else "")
 
 
 func _on_time_advanced(hours: float) -> void:

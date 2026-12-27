@@ -16,6 +16,12 @@ const KEYS := {
 	"walk_slow": [KEY_SHIFT],
 	"dodge": [KEY_SPACE],
 	"map": [KEY_TAB],
+	"point": [],
+}
+## The left button is its own action because the 3D game decides what to do from the place clicked.
+const MOUSE := {
+	"point": MOUSE_BUTTON_LEFT,
+	"interact": MOUSE_BUTTON_RIGHT,
 }
 const BUTTONS := {
 	"move_left": JOY_BUTTON_DPAD_LEFT,
@@ -45,6 +51,10 @@ func _enter_tree() -> void:
 			var key_event := InputEventKey.new()
 			key_event.physical_keycode = key
 			InputMap.action_add_event(action, key_event)
+		if MOUSE.has(action):
+			var click := InputEventMouseButton.new()
+			click.button_index = MOUSE[action]
+			InputMap.action_add_event(action, click)
 		if BUTTONS.has(action):
 			var button_event := InputEventJoypadButton.new()
 			button_event.button_index = BUTTONS[action]

@@ -7,12 +7,23 @@ const YARD := "res://3d/world/test_yard.tscn"
 const ACTIONS := ["walk_left", "walk_right", "walk_forward", "walk_back", "walk_slow", "dodge", "attack", "interact", "eat", "drink"]
 
 var _failures := 0
+## "-- 1/3" runs one test of every three, to share the work.
+var _part := 0
+var _parts := 1
+var _count := 0
 var _scene: Node3D
 var _hero: Hero
+var _off_screen := false
 
 
 func _ready() -> void:
-	GameState.save_path = "user://test_save_3d.json"
+	# Without a window the screen would be square and show less at the sides.
+	get_window().size = Vector2i(1280, 720)
+	for argument in OS.get_cmdline_user_args():
+		if argument.contains("/"):
+			_part = int(argument.get_slice("/", 0)) - 1
+			_parts = int(argument.get_slice("/", 1))
+	GameState.save_path = "user://test_save_3d_%d.json" % _part
 	await _test("walks the same speed in every direction", _same_speed)
 	await _test("half a stick walks slower", _analog)
 	await _test("moves relative to the camera", _relative_to_camera)
@@ -38,6 +49,15 @@ func _ready() -> void:
 	await _test("needs grow, and starving hurts", _needs, STREET)
 	await _test("sleeping passes the night, saves and brings raiders back", _sleep, STREET)
 	await _test("the light follows the clock", _light, STREET)
+	await _test("a click walks there, and the keys take over", _click_ground, STREET)
+	await _test("a click goes around walls", _click_around, STREET)
+	await _test("holding the button follows the cursor", _click_hold, STREET)
+	await _test("a click on an enemy gets close and strikes once", _click_enemy, STREET)
+	await _test("a click on vines cuts them", _click_vines, STREET)
+	await _test("a click before a closed gate gives up", _click_gate, STREET)
+	await _test("the right button uses things", _click_use, STREET)
+	await _test("a click passes the dialogue without walking", _click_talk, STREET)
+	await _test("the wheel and the trackpad zoom within limits", _zoom, STREET)
 	await _test("the map shows only what was explored", _map, STREET)
 	await _test("tracks advance the mission", _tracks, STREET)
 	await _test("the captive is freed once", _captive, STREET)
@@ -51,11 +71,15 @@ func _ready() -> void:
 
 
 func _test(title: String, body: Callable, scene := YARD) -> void:
+	_count += 1
+	if _count % _parts != _part:
+		return
 	GameState.reset()
 	GameState.data.hour = 20.0
 	_open(scene)
 	await _frames(20)
-	var passed: bool = await body.call()
+	_off_screen = false
+	var passed: bool = await body.call() and not _off_screen
 	print("%s %s" % ["PASS" if passed else "FAIL", title])
 	if not passed:
 		_failures += 1
@@ -86,6 +110,43 @@ func _tap(action: String) -> void:
 	await _frames(2)
 	Input.action_release(action)
 	await _frames(2)
+
+
+## Real mouse events, at the place of the screen where that point of the world is seen.
+func _mouse(button: MouseButton, at: Vector3, frames := 2) -> void:
+	_hero.camera.snap()
+	if not get_viewport().get_visible_rect().has_point(_hero.camera.unproject_position(at)):
+		push_error("Nobody can click there: %s" % at)
+		_off_screen = true
+	_point(at)
+	_press(button, true, at)
+	await _frames(frames)
+	_press(button, false, at)
+	await _frames(2)
+
+
+func _point(at: Vector3) -> void:
+	var move := InputEventMouseMotion.new()
+	move.position = _on_screen(at)
+	move.global_position = move.position
+	Input.parse_input_event(move)
+
+
+func _press(button: MouseButton, is_down: bool, at: Vector3) -> void:
+	var event := InputEventMouseButton.new()
+	event.button_index = button
+	event.pressed = is_down
+	event.position = _on_screen(at)
+	event.global_position = event.position
+	Input.parse_input_event(event)
+
+
+func _on_screen(at: Vector3) -> Vector2:
+	return get_viewport().get_screen_transform() * _hero.camera.unproject_position(at)
+
+
+func _gap(to: Vector3) -> float:
+	return Vector2(_hero.global_position.x - to.x, _hero.global_position.z - to.z).length()
 
 
 ## Leaves a single raider, standing still at `at` with the hero in front.
@@ -326,6 +387,117 @@ func _machete() -> bool:
 	_hero.collect(Backpack.Item.MACHETE)
 	await _blow()
 	return raider.health == raider.max_health - 2
+
+
+func _click_ground() -> bool:
+	_no_raiders()
+	await _place(Vector3(4, 0.05, 4))
+	var goal := Vector3(7, 0, 6)
+	await _mouse(MOUSE_BUTTON_LEFT, goal)
+	await _frames(90)
+	var arrived := _gap(goal) < 0.35 and _hero.velocity.length() < 0.1
+	await _mouse(MOUSE_BUTTON_LEFT, Vector3(4, 0, 6))
+	Input.action_press("walk_right")
+	await _frames(20)
+	Input.action_release("walk_right")
+	await _frames(40)
+	return arrived and _hero.global_position.x > 7.5
+
+
+func _click_around() -> bool:
+	_no_raiders()
+	var machete: Vector3 = _scene.get_node("Machete").global_position
+	HeroCamera.chosen = 16.0
+	await _place(Vector3(machete.x - 3.0, 0.05, 1.5))
+	await _frames(60)
+	await _mouse(MOUSE_BUTTON_LEFT, Vector3(machete.x, 0, machete.z))
+	await _frames(240)
+	HeroCamera.chosen = 10.0
+	return _hero.backpack.has(Backpack.Item.MACHETE)
+
+
+func _click_hold() -> bool:
+	_no_raiders()
+	await _place(Vector3(4, 0.05, 4))
+	# The cursor stays still on the screen while the camera travels with the hero.
+	await _mouse(MOUSE_BUTTON_LEFT, Vector3(7, 0, 4), 120)
+	var far := _hero.global_position.x > 11.0
+	# It still reaches the last place.
+	await _frames(100)
+	return far and _hero.velocity.length() < 0.1
+
+
+func _click_enemy() -> bool:
+	var raider := await _duel(4.0)
+	raider.health = raider.max_health
+	await _mouse(MOUSE_BUTTON_LEFT, raider.global_position + Vector3(0, 0.9, 0))
+	await _frames(120)
+	return raider.health == raider.max_health - 1 and _gap(raider.global_position) < 2.2
+
+
+func _click_vines() -> bool:
+	_no_raiders()
+	var vines: Gate = _scene.get_node("Vines")
+	_hero.collect(Backpack.Item.MACHETE)
+	await _place(vines.global_position + Vector3(-3.5, 0.05, 0))
+	await _mouse(MOUSE_BUTTON_LEFT, vines.global_position + Vector3(0, 1.2, 0))
+	await _frames(100)
+	return vines.is_open
+
+
+func _click_gate() -> bool:
+	_no_raiders()
+	var gate: Gate = _scene.get_node("PlazaExit")
+	await _place(gate.global_position + Vector3(-2.5, 0.05, 0))
+	await _mouse(MOUSE_BUTTON_LEFT, gate.global_position + Vector3(2.0, 0, 0))
+	await _frames(150)
+	return not gate.is_open and _hero.velocity.length() < 0.1 and _hero.global_position.x < gate.global_position.x
+
+
+func _click_use() -> bool:
+	await _place(_scene.get_node("Captive1").global_position + Vector3(0, 0.05, 0.9))
+	await _mouse(MOUSE_BUTTON_RIGHT, _hero.global_position)
+	return int(GameState.data.freed) == 1
+
+
+func _click_talk() -> bool:
+	_no_raiders()
+	await _place(Vector3(4, 0.05, 4))
+	var from := _hero.global_position
+	var hud: Node = _scene.get_node("HUD")
+	hud.start_talk([["hero", "Hola"]], func() -> void: pass)
+	for i in 4:
+		await _frames(5)
+		await _mouse(MOUSE_BUTTON_LEFT, Vector3(7, 0, 5), 4)
+		if not hud.is_talking():
+			break
+	await _frames(30)
+	return not hud.is_talking() and _hero.global_position.distance_to(from) < 0.1
+
+
+func _zoom() -> bool:
+	var camera := _hero.camera
+	var before := camera.distance
+	for i in 3:
+		await _mouse(MOUSE_BUTTON_WHEEL_UP, _hero.global_position)
+	await _frames(40)
+	var closer := camera.distance < before - 2.0
+	for i in 40:
+		await _mouse(MOUSE_BUTTON_WHEEL_DOWN, _hero.global_position)
+	await _frames(60)
+	var limited := absf(camera.distance - camera.farthest) < 0.1
+	var pan := InputEventPanGesture.new()
+	pan.delta = Vector2(0, -8)
+	Input.parse_input_event(pan)
+	await _frames(40)
+	var panned := camera.distance < camera.farthest - 1.0
+	HeroCamera.chosen = 10.0
+	return closer and limited and panned
+
+
+func _no_raiders() -> void:
+	for raider in get_tree().get_nodes_in_group("raiders"):
+		raider.free()
 
 
 func _vines() -> bool:

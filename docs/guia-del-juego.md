@@ -13,6 +13,22 @@ Describe la versión actual. Contiene spoilers.
 | Comer / beber | 1 / 2 | Cruceta arriba / abajo |
 | Silenciar | M | Sin asignar |
 
+El botón derecho del mouse también usa y habla.
+
+### Versión 3D
+
+| Acción | Teclado | Mouse |
+|---|---|---|
+| Moverse | WASD o flechas | Clic en el piso. Mantener apretado sigue al cursor |
+| Ir despacio | Shift | Shift y clic |
+| Pegar | J o X | Clic en un enemigo o en las lianas: se acerca y pega |
+| Usar | E | Clic derecho, cerca del objeto |
+| Esquivar | Espacio | — |
+| Acercar o alejar la cámara | — | Rueda, o dos dedos en el trackpad |
+| Mapa | Tab | — |
+
+Mover al personaje con el teclado cancela el destino marcado con un clic.
+
 ## Reglas generales
 
 - **Vida:** 5 puntos al empezar. Al perderlos, se reaparece en la entrada de la zona.

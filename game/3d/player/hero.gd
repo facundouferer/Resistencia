@@ -66,8 +66,12 @@ var _attack_left := 0.0
 var _attack_asked := 0.0
 var _hold := 0.0
 var _hit: Array[Node] = []
+var _wish := Vector3.ZERO
 var _pulls := 0
 var _walked := 0.0
+
+## What the mouse asks for.
+var pointer := Pointer.new(self)
 
 @onready var vitals: Vitals = $Vitals
 @onready var survival: Survival = $Survival
@@ -78,6 +82,7 @@ var _walked := 0.0
 
 func _ready() -> void:
 	add_to_group("hero")
+	add_child(pointer)
 	_spawn = global_position
 	var look: Dictionary = GameState.data.look
 	person.dress(BODIES[int(look.body)], {
@@ -100,6 +105,7 @@ func _physics_process(delta: float) -> void:
 	_dodge_left = maxf(_dodge_left - delta, 0.0)
 	_dodge_wait = maxf(_dodge_wait - delta, 0.0)
 	_safe_left = maxf(_safe_left - delta, 0.0)
+	_wish = _read_wish(delta)
 	_fight(delta)
 	_steer(delta)
 	_fall(delta)
@@ -116,6 +122,7 @@ func _physics_process(delta: float) -> void:
 func start_at(point: Vector3) -> void:
 	global_position = point
 	_spawn = point
+	pointer.stop()
 	camera.snap()
 
 
@@ -170,13 +177,16 @@ func is_invulnerable() -> bool:
 
 
 ## The direction asked for, on the ground and seen from the camera. Its length goes from 0 to 1.
-func _wish() -> Vector3:
+func _read_wish(delta: float) -> Vector3:
 	var stick := Input.get_vector("walk_left", "walk_right", "walk_forward", "walk_back")
-	return Vector3(stick.x, 0, stick.y).rotated(Vector3.UP, camera.global_rotation.y)
+	if stick:
+		pointer.stop()
+		return Vector3(stick.x, 0, stick.y).rotated(Vector3.UP, camera.global_rotation.y)
+	return pointer.way(delta)
 
 
 func _steer(delta: float) -> void:
-	var wish := _wish()
+	var wish := _wish
 	if Input.is_action_just_pressed("dodge") and _dodge_left <= 0.0 and _dodge_wait <= 0.0:
 		_dodge(wish)
 	if _dodge_left > 0.0:
@@ -212,7 +222,8 @@ func _turn(delta: float) -> void:
 
 
 func _fight(delta: float) -> void:
-	_attack_asked = attack_buffer if Input.is_action_just_pressed("attack") else maxf(_attack_asked - delta, 0.0)
+	var wants_blow := Input.is_action_just_pressed("attack") or (_attack_left <= 0.0 and pointer.can_strike())
+	_attack_asked = attack_buffer if wants_blow else maxf(_attack_asked - delta, 0.0)
 	if _attack_asked > 0.0 and _attack_left <= 0.0 and _dodge_left <= 0.0:
 		_start_blow()
 	var elapsed := attack_time - _attack_left
@@ -240,7 +251,8 @@ func _start_blow() -> void:
 	var has_machete := backpack.has(Backpack.Item.MACHETE)
 	person.play(&"slash" if has_machete else &"punch", attack_time)
 	Sound.play("slash" if has_machete else "punch")
-	var enemy := _aim()
+	var enemy: Node3D = pointer.target if pointer.can_strike() else _aim()
+	pointer.struck()
 	if enemy == null:
 		return
 	var to := enemy.global_position - global_position
@@ -251,8 +263,7 @@ func _start_blow() -> void:
 
 ## The best enemy to hit: close, and not opposite to where the player points.
 func _aim() -> Raider:
-	var wish := _wish()
-	var way := wish.normalized() if wish else facing
+	var way := _wish.normalized() if _wish else facing
 	var best: Raider = null
 	var best_score := INF
 	for raider: Raider in get_tree().get_nodes_in_group("raiders"):
@@ -305,6 +316,7 @@ func _use_items() -> void:
 	if Input.is_action_just_pressed("interact"):
 		var target := nearby_usable()
 		if target:
+			pointer.stop()
 			target.use(self)
 
 

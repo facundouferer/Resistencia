@@ -85,7 +85,7 @@ func _talk_step(delta: float) -> void:
 		return
 	_letters += delta * 45.0
 	_line.visible_characters = int(_letters)
-	var is_pressed := ["interact", "jump", "attack"].any(
+	var is_pressed := ["interact", "jump", "attack", "point"].any(
 		func(action: String) -> bool: return Input.is_action_pressed(action)
 	)
 	if _is_waiting_release:

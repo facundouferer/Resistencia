@@ -65,7 +65,7 @@ func _process(delta: float) -> void:
 			Sound.play(cue[1])
 	_text.visible_characters = int(_time * LETTERS_PER_SECOND)
 	_show()
-	for action in ["jump", "interact", "attack", "ui_accept"]:
+	for action in ["jump", "interact", "attack", "point", "ui_accept"]:
 		if Input.is_action_just_pressed(action):
 			Sound.play("ui")
 			advance()

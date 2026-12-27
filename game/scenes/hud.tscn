@@ -83,5 +83,5 @@ offset_top = 136.0
 offset_right = 932.0
 offset_bottom = 162.0
 theme_override_font_sizes/font_size = 16
-text = "E: seguir"
+text = "E o clic: seguir"
 horizontal_alignment = 2
