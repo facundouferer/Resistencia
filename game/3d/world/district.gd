@@ -83,6 +83,11 @@ func _connect_hero() -> void:
 	_hero.vitals.changed.connect(_hud.show_health)
 	_hero.noticed.connect(_hud.show_notice)
 	_hero.sleep_requested.connect(_sleep)
+	_hero.talk_requested.connect(_hud.start_talk)
+	for boss: Boss3D in get_tree().get_nodes_in_group("bosses"):
+		boss.spoke.connect(_hud.show_notice)
+		boss.engaged.connect(Sound.play_music.bind("boss"))
+		boss.defeated.connect(Sound.play_music.bind(music))
 	_hero.backpack.changed.connect(func() -> void: _hud.show_backpack(_hero.backpack))
 	_hero.freed.connect(func() -> void:
 		GameState.data.bound = false

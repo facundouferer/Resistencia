@@ -171,6 +171,10 @@ def read(path, size):
     return found
 
 
+# Avatars with fair hair, which would pass for skin.
+FAIR = ("Business_Female_02", "Female_Child_01")
+
+
 def masks(folder, name, out):
     """Where the skin (red), hair (green) and upper clothes (blue) are, to recolour them.
 
@@ -189,10 +193,12 @@ def masks(folder, name, out):
         painted = light > 0.015
         skin = (red > 0.42) & (red - blue > 0.13) & (red > green) & (green > 0.42 * red) & painted
         made = np.zeros((size, size, 3), np.float32)
+        if part == "head" and name in FAIR:
+            skin &= green < 0.78 * red
         if part == "head":
             eyes = ((across < 0.13) & (down > 0.66)) | ((across < 0.37) & (down > 0.82))
             made[..., 0] = skin & ~eyes
-            made[..., 1] = ~skin & ~eyes & painted & (light < 0.36)
+            made[..., 1] = ~skin & ~eyes & painted & (light < (0.8 if name in FAIR else 0.36))
         else:
             torso = (abs(across - 0.5) < 0.18) & (down < (0.76 if "Female_Adult_08" in name else 0.84))
             sleeves = (abs(across - 0.5) > 0.18) & (down > 0.43) & (down < 0.86) & ("Female_Adult_08" not in name)
@@ -217,10 +223,19 @@ def masks(folder, name, out):
 
 def person(folder, out):
     name = os.path.basename(folder.rstrip("/"))
+    rest, skeleton, meshes = dressed(folder)
+    export(out, [skeleton] + meshes, False)
+    masks(folder, name, out)
+    print("PERSON", name, "hips %.3f" % rest["Hips"].translation.z, "faces", sum(len(m.data.polygons) for m in meshes))
+
+
+def dressed(folder, skeleton=None):
+    """Loads an avatar over the common skeleton."""
+    name = os.path.basename(folder.rstrip("/"))
     source, meshes, _ = load(os.path.join(folder, name + ".fbx"))
     rest = rests(source, 1)
     kept = {prefix(source) + " " + names[1]: bone for bone, names in BONES.items()}
-    skeleton = build(rest)
+    skeleton = skeleton or build(rest)
     for mesh in meshes:
         owner = {}
         for group in mesh.vertex_groups:
@@ -247,9 +262,130 @@ def person(folder, out):
         mesh.parent = skeleton
         mesh.name = "Body"
         paint(mesh, folder)
-    export(out, [skeleton] + meshes, False)
-    masks(folder, name, out)
-    print("PERSON", name, "hips %.3f" % rest["Hips"].translation.z, "faces", sum(len(m.data.polygons) for m in meshes))
+    return rest, skeleton, meshes
+
+
+WAIST = 1.03
+
+
+def keep_faces(mesh, wanted):
+    """Removes the faces for which `wanted(centre, across, down)` is false."""
+    import bmesh
+    made = bmesh.new()
+    made.from_mesh(mesh.data)
+    chart = made.loops.layers.uv.active
+    gone = []
+    for face in made.faces:
+        spots = [loop[chart].uv for loop in face.loops]
+        across = sum(s.x for s in spots) / len(spots)
+        down = 1.0 - sum(s.y for s in spots) / len(spots)
+        if not wanted(face.calc_center_median(), across, down):
+            gone.append(face)
+    bmesh.ops.delete(made, geom=gone, context="FACES")
+    made.to_mesh(mesh.data)
+    made.free()
+
+
+def swell(mesh, amounts):
+    """Grows the muscles moved by each bone, in metres."""
+    names = {group.index: group.name for group in mesh.vertex_groups}
+    normals = [vertex.normal.copy() for vertex in mesh.data.vertices]
+    for vertex, normal in zip(mesh.data.vertices, normals):
+        grown = sum(amounts.get(names[g.group], 0.0) * g.weight for g in vertex.groups)
+        vertex.co += normal * grown
+
+
+def pixels(image):
+    return np.array(image.pixels[:], np.float32).reshape(image.size[1], image.size[0], 4)
+
+
+def soften(mask, times):
+    for _ in range(times):
+        mask = (mask + np.roll(mask, 1, 0) + np.roll(mask, -1, 0) + np.roll(mask, 1, 1) + np.roll(mask, -1, 1)) / 5.0
+    return mask
+
+
+def shave(head, relief, bearded, bearded_relief):
+    """Paints a bald head and a thick red beard. Both faces share the same chart."""
+    color, other = pixels(head), pixels(bearded)
+    size = color.shape[0]
+    across, up = np.meshgrid((np.arange(size) + 0.5) / size, (np.arange(size) + 0.5) / size)
+    down = 1.0 - up
+    luma = np.array([0.2126, 0.7152, 0.0722], np.float32)
+    light, other_light = color[..., :3] @ luma, other[..., :3] @ luma
+
+    def oval(x, y, wide, tall):
+        return ((across - x) / wide) ** 2 + ((down - y) / tall) ** 2 < 1.0
+
+    # The forehead gives the tone of the scalp.
+    front = color[(abs(across - 0.5) < 0.06) & (abs(down - 0.18) < 0.02)][:, :3].mean(axis=0)
+    ears = oval(0.245, 0.355, 0.05, 0.065) | oval(0.757, 0.355, 0.05, 0.065)
+    features = oval(0.5, 0.27, 0.15, 0.075) | (abs(across - 0.5) < 0.12) & (down > 0.27) | (down > 0.47)
+    hair = (light < front @ luma * 0.86) & (light > 0.015) & ~ears & ~features
+    hair = np.clip(soften(hair.astype(np.float32), 60) * 6.0, 0, 1) * ~ears * ~features
+    hair = np.clip(soften(np.maximum(hair, (down < 0.12) & (light > 0.015)), 10), 0, 1)[..., None]
+    random = np.random.default_rng(7)
+    grain = random.normal(0, 0.012, (size, size, 1)).astype(np.float32)
+    blotches = soften(random.normal(0, 1.0, (size, size)).astype(np.float32), 200)
+    blotches = (blotches / blotches.std() * 0.012)[..., None]
+    # A shaved scalp keeps a faint shadow of the root of the hair.
+    color[..., :3] = color[..., :3] * (1 - hair) + (front * np.array([0.97, 0.955, 0.965]) + grain + blotches) * hair
+    warmth = (other[..., 0] - other[..., 2]) / np.maximum(other[..., 0], 0.05)
+    lips = oval(0.5, 0.412, 0.062, 0.014)
+    place = (abs(across - 0.5) < 0.235) & (down > 0.355) & (down < 0.6) & ~lips & ~oval(0.5, 0.33, 0.06, 0.05)
+    strand = (warmth < 0.36) & (other_light > 0.06) & place
+    beard = np.clip(soften(strand.astype(np.float32), 14) * 1.7 - 0.2, 0, 1)
+    beard = (beard * soften(1.0 - lips.astype(np.float32), 3))[..., None]
+    shade = np.clip(other_light / float(other_light[strand].mean()), 0.35, 1.7)[..., None]
+    color[..., :3] = color[..., :3] * (1 - beard) + np.array([0.50, 0.235, 0.115], np.float32) * shade * beard
+    brows = soften(((light < front @ luma * 0.72) & (abs(across - 0.5) < 0.14) & (down > 0.225) & (down < 0.265)).astype(np.float32), 2)[..., None]
+    color[..., :3] = color[..., :3] * (1 - brows) + np.array([0.42, 0.22, 0.12]) * (0.55 + light[..., None]) * brows
+    head.pixels = np.clip(color, 0, 1).ravel()
+    head.pack()
+    bumps, other_bumps = pixels(relief), pixels(bearded_relief)
+    bumps[..., :3] = bumps[..., :3] * (1 - hair) + np.array([0.5, 0.5, 1.0]) * hair
+    bumps[..., :3] = bumps[..., :3] * (1 - beard) + other_bumps[..., :3] * beard
+    relief.pixels = bumps.ravel()
+    relief.pack()
+
+
+def images_of(meshes):
+    return [n.image for m in meshes for s in m.material_slots for n in s.material.node_tree.nodes if n.type == "TEX_IMAGE" and n.image.name.endswith("_color")]
+
+
+def ignacio(torso, legs, beard, out):
+    """The leader does not exist as an avatar: strong torso, someone else's trousers and boots, bald and red bearded."""
+    rest, skeleton, body = dressed(torso)
+    _, _, trousers = dressed(legs, skeleton)
+    for mesh in body:
+        keep_faces(mesh, lambda at, across, down: (at.z > WAIST - 0.05 or abs(at.x) > 0.3) and not (at.z < 1.3 and down < 0.15 and abs(across - 0.5) > 0.19))
+        swell(mesh, {"LeftUpperArm": 0.013, "RightUpperArm": 0.013, "LeftLowerArm": 0.006, "RightLowerArm": 0.006,
+                     "UpperChest": 0.012, "Chest": 0.006, "LeftShoulder": 0.012, "RightShoulder": 0.012, "Neck": 0.006})
+    for mesh in trousers:
+        keep_faces(mesh, lambda at, across, down: at.z < WAIST + 0.05 and abs(at.x) < 0.3 and not (abs(across - 0.5) < 0.19 and down < 0.78))
+        swell(mesh, {"Hips": 0.006, "Spine": 0.008})
+        for slot in mesh.material_slots:
+            slot.material.name = "legs"
+    where = lambda folder, end: next(os.path.join(folder, f) for f in os.listdir(folder) if f.endswith(end))
+    images = {i.name: i for i in bpy.data.images}
+    code = os.path.basename(where(torso, "_head_color.tga"))[:-len("_color.tga")]
+    shave(images[code + "_color"], images[code + "_normal"],
+          shrink("beard", where(beard, "_head_color.tga"), 1024, True), shrink("beard_relief", where(beard, "_head_normal.tga"), 1024, False))
+    # Black trousers, and the lapacho pink of the tribe on the belt.
+    cloth = images_of(trousers)[0]
+    dye = pixels(cloth)
+    size = dye.shape[0]
+    across, up = np.meshgrid((np.arange(size) + 0.5) / size, (np.arange(size) + 0.5) / size)
+    light = dye[..., :3].mean(axis=2, keepdims=True)
+    blue = ((dye[..., 2] > dye[..., 0]) & (1 - up < 0.46))[..., None]
+    belt = ((1 - up < 0.045) & (dye[..., 0] > dye[..., 2] * 1.15))[..., None]
+    dye[..., :3] = np.where(belt, np.array([0.72, 0.2, 0.42]) * (0.5 + light), np.where(blue, light * np.array([0.26, 0.25, 0.27]), dye[..., :3]))
+    cloth.pixels = dye.ravel()
+    cloth.pack()
+    export(out, [skeleton] + body + trousers, False)
+    with open(out.replace(".glb", ".json"), "w") as file:
+        json.dump({}, file)
+    print("PERSON Ignacio hips %.3f" % rest["Hips"].translation.z)
 
 
 def aim(rest, bone):
@@ -423,4 +559,4 @@ def export(out, objects, animated):
 if __name__ == "__main__":
     words = sys.argv[sys.argv.index("--") + 1:]
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    {"person": person, "motion": motion}[words[0]](*words[1:])
+    {"person": person, "motion": motion, "ignacio": ignacio}[words[0]](*words[1:])

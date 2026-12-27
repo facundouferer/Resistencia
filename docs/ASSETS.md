@@ -8,10 +8,11 @@ Los edificios, las plantas y los materiales se generan con código en `game/3d/`
 
 | Origen | Qué se usa | Autor | Licencia | Descarga |
 |---|---|---|---|---|
-| [Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox) | Modelos `Female_Adult_08`, `Male_Adult_04`, `06`, `18` y `20`, `Delivery_Male_01`, `Male_Child_01` y `02`. Movimientos de estar quieto, caminar, correr y agacharse | Microsoft | MIT: se puede redistribuir con su aviso | 2026-12-26 |
+| [Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox) | Modelos `Female_Adult_08`, `Male_Adult_04`, `05`, `06`, `18` y `20`, `Business_Female_02`, `Female_Child_01`, `Delivery_Male_01`, `Male_Child_01` y `02`. Movimientos de estar quieto, caminar, correr y agacharse | Microsoft | MIT: se puede redistribuir con su aviso | 2026-12-26 |
 | [Universal Animation Library](https://quaternius.com/packs/universalanimationlibrary.html) | Golpes, machetazo, golpe recibido, caída, rodada, juntar y usar | Quaternius | CC0 | 2026-12-26 |
 
 - La biblioteca de Quaternius se bajó de una [copia en GitHub](https://github.com/NafisRayan/Animate-Rigged-Humanoid-No-Blender) que incluye su licencia, no de la página del autor.
+- `Ignacio.glb` combina tres modelos de Rocketbox: cuerpo y cara de `Sports_Male_01`, pantalón y botas de `Wood_Male_01` y barba de `Male_Adult_05`, teñida de rojo.
 - En el repositorio de Rocketbox hay una [consulta sin respuesta](https://github.com/microsoft/Microsoft-Rocketbox/issues/24) sobre si la licencia MIT alcanza a las animaciones. Es la única licencia publicada allí.
 
 ### Convertir personajes
@@ -20,6 +21,7 @@ Los edificios, las plantas y los materiales se generan con código en `game/3d/`
 
 ```bash
 blender -b --factory-startup -P tools/people.py -- person <carpeta del modelo> game/3d/people/<nombre>.glb
+blender -b --factory-startup -P tools/people.py -- ignacio <Sports_Male_01> <Wood_Male_01> <Male_Adult_05> game/3d/people/Ignacio.glb
 ```
 
 ```bash

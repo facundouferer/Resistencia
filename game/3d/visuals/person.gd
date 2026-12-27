@@ -42,12 +42,14 @@ var _size := 1.0
 
 
 ## `who` is a file of the people folder. `dyes` may have "skin", "hair" and "clothes".
+## `tall` makes the whole body bigger.
 ## Must be called before anything else.
-func dress(who: String, dyes := {}, dirt := 0.3) -> void:
+func dress(who: String, dyes := {}, dirt := 0.3, tall := 1.0) -> void:
 	for child in get_children():
 		child.free()
 	var body: Node3D = (load(FOLDER + who + ".glb") as PackedScene).instantiate()
 	body.rotation.y = PI
+	body.scale = Vector3.ONE * tall
 	add_child(body)
 	_paint(body, who, dyes, dirt)
 	_sex = "f" if who.contains("Female") else "m"
@@ -56,6 +58,7 @@ func dress(who: String, dyes := {}, dirt := 0.3) -> void:
 	# Shorter people move their hips less.
 	_size = _skeleton.get_bone_global_rest(_skeleton.find_bone("Hips")).origin.y / float(_facts[_sex].hips)
 	_skeleton.motion_scale = _size
+	_size *= tall
 	_held = BoneAttachment3D.new()
 	_held.bone_name = "RightHand"
 	_skeleton.add_child(_held)
@@ -112,8 +115,9 @@ func _paint(body: Node3D, who: String, dyes: Dictionary, dirt: float) -> void:
 			made.set_shader_parameter("rough", plain.roughness)
 			made.set_shader_parameter("dirt", dirt)
 			made.set_shader_parameter("is_hair", part == "opacity")
-			if part != "opacity":
-				made.set_shader_parameter("parts", load("%s%s_mask_%s.png" % [FOLDER, who, part]))
+			var mask := "%s%s_mask_%s.png" % [FOLDER, who, part]
+			if ResourceLoader.exists(mask):
+				made.set_shader_parameter("parts", load(mask))
 			for key: String in dyes:
 				made.set_shader_parameter(key, dyes[key])
 				if means.has(key):

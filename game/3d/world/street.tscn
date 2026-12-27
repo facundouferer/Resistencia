@@ -19,6 +19,7 @@
 [ext_resource type="Resource" path="res://3d/data/vines.tres" id="17"]
 [ext_resource type="Resource" path="res://3d/data/refuge_shutter.tres" id="18"]
 [ext_resource type="Resource" path="res://3d/data/plaza_exit.tres" id="19"]
+[ext_resource type="Script" path="res://3d/world/survivor_point.gd" id="22"]
 
 [sub_resource type="BoxShape3D" id="limit"]
 size = Vector3(110, 4, 0.5)
@@ -617,6 +618,11 @@ text = "Su juguete. Lo dejó caer a propósito, para que lo sigas."
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 87.5, 0, 3)
 script = ExtResource("14")
 prompt = "Liberar"
+
+[node name="Tito" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 82, 0, 1.4)
+script = ExtResource("22")
+who = "tito"
 
 [node name="Machete" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40, 0, -5.4)

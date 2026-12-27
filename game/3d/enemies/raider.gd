@@ -45,10 +45,14 @@ func _ready() -> void:
 	add_child(_path)
 	_path.path_desired_distance = 0.6
 	_path.target_desired_distance = 0.6
-	var number := absi(hash(name)) % LOOKS.size() if look < 0 else look
-	person.dress(LOOKS[number], {"clothes": DYES[number]}, 0.75)
+	_dress()
 	person.hold(_club())
 	reset()
+
+
+func _dress() -> void:
+	var number := absi(hash(name)) % LOOKS.size() if look < 0 else look
+	person.dress(LOOKS[number], {"clothes": DYES[number]}, 0.75)
 
 
 ## Back to its place, healthy.
@@ -119,6 +123,11 @@ func _physics_process(delta: float) -> void:
 	if _hold > 0.0:
 		return
 	_left -= delta
+	_move(_act(delta), delta)
+
+
+## Decides, and answers the velocity it wants.
+func _act(delta: float) -> Vector3:
 	var wish := Vector3.ZERO
 	match _state:
 		State.PATROL:
@@ -138,8 +147,12 @@ func _physics_process(delta: float) -> void:
 		State.DOWN:
 			if _left <= 0.0:
 				hide()
+	return wish
+
+
+func _move(wish: Vector3, delta: float) -> void:
 	var flat := Vector3(velocity.x, 0, velocity.z).move_toward(wish, 18.0 * delta)
-	velocity = Vector3(flat.x, 0.0 if is_on_floor() else velocity.y - 24.0 * delta, flat.z)
+	velocity = Vector3(flat.x, 0.0 if is_on_floor() and velocity.y <= 0.0 else velocity.y - 24.0 * delta, flat.z)
 	move_and_slide()
 	if wish:
 		_facing = wish.normalized()

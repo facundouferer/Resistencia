@@ -7,7 +7,8 @@
 - **Fase 0 (2026-12-26):** diagnóstico del juego lateral y plan en `docs/MIGRACION_3D.md`. Sin cambios en el código. La etiqueta `antes-de-3d` marca el estado previo.
 - **Fase 1 (2026-12-26):** renderizador `Forward+`, personaje 3D provisorio, cámara inclinada, edificios que se transparentan y tres niveles de calidad gráfica.
 - **Fase 2 (2026-12-26):** peatonal 3D jugable con pelea, un enemigo, lianas, atajo, necesidades, día y noche, mapa y guardado propio. Se entra desde «Probar la versión 3D» en el menú.
-- **Fase 3 (en curso):** personas realistas con movimiento capturado en lugar de los muñecos provisorios, cuatro Lapachos distintos, cámara más cercana y esquive con rodada.
+- **Fase 3 (2026-12-26):** personas realistas con movimiento capturado en lugar de los muñecos provisorios, cuatro Lapachos distintos, cámara más cercana y esquive con rodada.
+- **Fase 3, elenco (2026-12-26):** creador de personaje con vista previa 3D, Ignacio con su pelea, Tito en la peatonal y modelos para Rosa y Benja.
 - **Mouse (2026-12-26):** clic para caminar o pegar, clic derecho para usar y rueda para acercar o alejar la cámara.
 
 ## 0.1.0 (2026-12-24)

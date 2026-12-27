@@ -58,6 +58,12 @@ func _ready() -> void:
 	await _test("the right button uses things", _click_use, STREET)
 	await _test("a click passes the dialogue without walking", _click_talk, STREET)
 	await _test("the wheel and the trackpad zoom within limits", _zoom, STREET)
+	await _test("Tito talks, gives his mission and stops calling", _tito, STREET)
+	await _test("every survivor and child has a body", _cast, STREET)
+	await _test("Ignacio warns, charges and hurts whoever stays", _ignacio_hits, STREET)
+	await _test("stepping aside avoids Ignacio", _ignacio_misses, STREET)
+	await _test("Ignacio falls after sixteen points and does not return", _ignacio_falls, STREET)
+	await _test("the creator dresses the hero", _creator)
 	await _test("the map shows only what was explored", _map, STREET)
 	await _test("tracks advance the mission", _tracks, STREET)
 	await _test("the captive is freed once", _captive, STREET)
@@ -493,6 +499,102 @@ func _zoom() -> bool:
 	var panned := camera.distance < camera.farthest - 1.0
 	HeroCamera.chosen = 10.0
 	return closer and limited and panned
+
+
+func _tito() -> bool:
+	_no_raiders()
+	var tito: SurvivorPoint = _scene.get_node("Tito")
+	var hud: Node = _scene.get_node("HUD")
+	await _place(tito.global_position + Vector3(0, 0.05, 1.2))
+	var called := tito.has_news() and _hero.nearby_usable() == tito
+	await _tap("interact")
+	var talked: bool = hud.is_talking()
+	for i in 12:
+		await _tap("attack")
+		await _frames(3)
+		if not hud.is_talking():
+			break
+	await _frames(3)
+	return called and talked and not hud.is_talking() and Missions.status("radio") == Missions.ACTIVE and not tito.has_news()
+
+
+func _cast() -> bool:
+	for who: String in SurvivorPoint.LOOKS:
+		var made := SurvivorPoint.new()
+		made.who = who
+		_scene.add_child(made)
+		await _frames(2)
+		if made.person.skeleton().get_bone_count() < 20 or made.prompt == "Usar":
+			return false
+	return true
+
+
+## Ignacio alone, in front of the hero.
+func _meet(gap: float) -> Ignacio3D:
+	_no_raiders()
+	var boss: Ignacio3D = load("res://3d/enemies/ignacio_3d.tscn").instantiate()
+	boss.position = Vector3(20 + gap, 0.05, 5)
+	boss.id = "street/Ignacio"
+	_scene.add_child(boss)
+	boss.look_towards(Vector3.LEFT)
+	await _place(Vector3(20, 0.05, 5))
+	return boss
+
+
+func _ignacio_hits() -> bool:
+	var boss := await _meet(4.0)
+	var said := [0]
+	boss.spoke.connect(func(_text: String) -> void: said[0] += 1)
+	var warned := false
+	# He may leap over the hero, so he gets a few tries.
+	for i in 900:
+		await _frames(1)
+		warned = warned or boss.is_warning()
+		if _hero.vitals.health < _hero.vitals.max_health:
+			return warned and said[0] > 0
+	return false
+
+
+func _ignacio_misses() -> bool:
+	var boss := await _meet(4.0)
+	for i in 300:
+		await _frames(1)
+		if boss.is_warning():
+			break
+	# A person takes a moment to react.
+	await _frames(9)
+	Input.action_press("walk_forward" if _hero.global_position.z > 4.0 else "walk_back")
+	await _frames(75)
+	return _hero.vitals.health == _hero.vitals.max_health
+
+
+func _ignacio_falls() -> bool:
+	var boss := await _meet(1.5)
+	boss.set_physics_process(false)
+	var ended := [false]
+	boss.defeated.connect(func() -> void: ended[0] = true)
+	for i in 15:
+		boss.take_damage(1, _hero.global_position)
+	var stood := not boss.is_down()
+	boss.take_damage(1, _hero.global_position)
+	boss.return_home()
+	return stood and boss.is_down() and ended[0] and GameState.is_marked("street/Ignacio")
+
+
+func _creator() -> bool:
+	var asked := [""]
+	var changer := GameState.scene_changer
+	GameState.scene_changer = func(scene: String) -> void: asked[0] = scene
+	var creator: Node = load("res://3d/creator.tscn").instantiate()
+	add_child(creator)
+	await _frames(3)
+	creator.get_node("Options/body").pressed.emit()
+	creator.get_node("Options/hair").pressed.emit()
+	await _frames(3)
+	creator.get_node("Options/Start").pressed.emit()
+	GameState.scene_changer = changer
+	creator.free()
+	return int(GameState.data.look.body) == 1 and int(GameState.data.look.hair) == 1 and GameState.data.bound and asked[0] == STREET
 
 
 func _no_raiders() -> void:

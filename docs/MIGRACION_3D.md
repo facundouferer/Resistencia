@@ -2,7 +2,7 @@
 
 Documento de seguimiento para pasar Resistencia de juego lateral en pixel art a juego 3D con cámara alta y estructura metroidvania.
 
-**Estado:** Fase 0 aprobada el 26 de diciembre de 2026. Fases 1 y 2 terminadas. Fase 3 en curso: la peatonal ya usa personas realistas. Desde esa fecha se avanza sin pedir aprobación entre fases.
+**Estado:** Fase 0 aprobada el 26 de diciembre de 2026. Fases 1, 2 y 3 terminadas. Sigue la Fase 4. Desde esa fecha se avanza sin pedir aprobación entre fases.
 
 ## Punto de partida
 
@@ -22,7 +22,9 @@ El mayor cambio de diseño está en tres zonas basadas en trepar o saltar (edifi
 ## Fase 3: personajes
 
 - **Hecho:** protagonista mujer u hombre con los tonos de piel, pelo y ropa del creador; cuatro Lapachos distintos, reconocibles por el rosa de la ropa, y chicos cautivos. Animaciones capturadas de personas reales y pies que no patinan (menos de 2 cm por paso).
-- **Falta:** Ignacio, sobrevivientes y la vista previa 3D en el creador.
+- **Creador de personaje:** «Nueva partida» en el 3D abre el creador con la persona real, que se gira arrastrando el mouse.
+- **Ignacio:** tiene modelo y pelea (16 de vida, avisa, embiste y a veces salta). Deja de apuntar un cuarto de segundo antes de embestir, para que se lo pueda esquivar. Todavía no aparece en el juego: su lugar es el parque, que llega en la Fase 4.
+- **Sobrevivientes:** Rosa, Tito y Benja tienen modelo. Tito ya está en la peatonal y da su misión, que no se puede completar hasta que existan las terrazas. Rosa y Benja esperan la plaza.
 - La cámara pasó de 19 a 10 metros para que se vean las personas.
 - El esquive ahora es una rodada de 0,46 s y 3,4 m; antes duraba 0,28 s. El tiempo sin recibir daño no cambió.
 - **Mouse:** `Pointer` decide qué significa cada clic. El botón izquierdo camina o pega según dónde se toque, porque no puede hacer las dos cosas en el mismo lugar. El zoom va de 6 a 16 metros.
@@ -243,7 +245,7 @@ Cada una tiene una recomendación. Con «sí a todo» alcanza para avanzar.
 
 **Medido** en una Mac con M1, a 1280 × 720 y noche, sin límite de cuadros: Baja, 147 a 207 por segundo; Media, 73 a 107; Alta, 62 a 92. Al entrar hay una pausa mientras se preparan los materiales. No se midió en Windows.
 
-**Falta.** Jugarla para saber si es divertida, probar un mando real, el diálogo de Tito y la puerta a las terrazas (Fase 4), y los modelos y animaciones definitivos (Fase 3, ver [ASSETS.md](ASSETS.md)).
+**Falta.** Jugarla para saber si es divertida, probar un mando real, y la puerta a las terrazas (Fase 4).
 
 ## Fuentes
 

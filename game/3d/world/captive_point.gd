@@ -2,8 +2,8 @@ class_name CaptivePoint
 extends UsePoint
 ## Child held by the Lapachos. Can only be freed, never fought.
 
-
-@export var look := "Male_Child_02"
+@export var look := "Female_Child_01"
+@export var clothes := Color("6d4a5e")
 
 
 func use(hero: Hero) -> void:
@@ -18,7 +18,7 @@ func use(hero: Hero) -> void:
 func _build() -> void:
 	var child := Person.new()
 	add_child(child)
-	child.dress(look, {}, 0.6)
+	child.dress(look, {"clothes": clothes}, 0.6)
 	child.set_pose(&"tied")
 	child.advance(0.0, 1.0)
 	_show_mark(1.6)

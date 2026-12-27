@@ -5,6 +5,8 @@ extends CharacterBody3D
 
 signal noticed(text: String)
 signal sleep_requested
+## `after` is called when the conversation ends.
+signal talk_requested(lines: Array, after: Callable)
 signal died
 ## Emitted when the ropes from the opening scene break.
 signal freed
@@ -85,12 +87,15 @@ func _ready() -> void:
 	add_child(pointer)
 	_spawn = global_position
 	var look: Dictionary = GameState.data.look
-	person.dress(BODIES[int(look.body)], {
-		"skin": Person.SKINS[int(look.skin)], "hair": Person.HAIRS[int(look.hair)], "clothes": Person.CLOTHES[int(look.clothes)],
-	})
+	person.dress(BODIES[int(look.body)], dyes(look))
 	backpack.changed.connect(_show_tool)
 	vitals.died.connect(_die)
 	survival.starving.connect(lose_health.bind(1))
+
+
+## Colours of a look of the character creator.
+static func dyes(look: Dictionary) -> Dictionary:
+	return {"skin": Person.SKINS[int(look.skin)], "hair": Person.HAIRS[int(look.hair)], "clothes": Person.CLOTHES[int(look.clothes)]}
 
 
 func _physics_process(delta: float) -> void:

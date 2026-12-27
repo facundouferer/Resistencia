@@ -1,6 +1,8 @@
 extends Control
 ## Entrance to the 3D game while the 2D one still exists.
 
+const CREATOR := "res://3d/creator.tscn"
+
 @onready var _menu: VBoxContainer = $Menu
 
 
@@ -42,8 +44,7 @@ func _name_quality(button: Button) -> void:
 
 func _start_new() -> void:
 	GameState.reset()
-	GameState.data.bound = true
-	GameState.go_to(Save3D.START)
+	GameState.go_to(CREATOR)
 
 
 func _resume() -> void:
