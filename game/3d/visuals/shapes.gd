@@ -3,6 +3,7 @@ extends RefCounted
 ## Builds the simple low-poly pieces of the provisional art. Materials are shared by colour.
 
 static var _materials := {}
+static var _meshes := {}
 
 
 static func material(color: Color, glow := 0.0, roughness := 0.9) -> StandardMaterial3D:
@@ -19,29 +20,52 @@ static func material(color: Color, glow := 0.0, roughness := 0.9) -> StandardMat
 	return _materials[key]
 
 
-static func add(parent: Node3D, mesh: PrimitiveMesh, at: Vector3, color: Color, glow := 0.0) -> MeshInstance3D:
+## Old walls. With `plain` they use a flat colour, to compare or for slow computers.
+static var plain := false
+
+
+static func wall(piece: MeshInstance3D, color: Color) -> MeshInstance3D:
+	if plain:
+		return piece
+	var key := ["wall", color]
+	if not _materials.has(key):
+		var made := ShaderMaterial.new()
+		made.shader = preload("res://3d/visuals/weathered.gdshader")
+		made.set_shader_parameter("paint", color)
+		_materials[key] = made
+	piece.material_override = _materials[key]
+	return piece
+
+
+static func add(parent: Node3D, mesh: Mesh, at: Vector3, color: Color, glow := 0.0) -> MeshInstance3D:
 	var piece := MeshInstance3D.new()
-	mesh.material = material(color, glow)
 	piece.mesh = mesh
+	piece.material_override = material(color, glow)
 	piece.position = at
 	parent.add_child(piece)
 	return piece
 
 
+## All boxes share one mesh, scaled, so the renderer can draw equal ones together.
 static func box(parent: Node3D, size: Vector3, at: Vector3, color: Color, glow := 0.0) -> MeshInstance3D:
-	var mesh := BoxMesh.new()
-	mesh.size = size
-	return add(parent, mesh, at, color, glow)
+	if not _meshes.has("box"):
+		_meshes["box"] = BoxMesh.new()
+	var piece := add(parent, _meshes["box"], at, color, glow)
+	piece.scale = size
+	return piece
 
 
 static func ball(parent: Node3D, size: Vector3, at: Vector3, color: Color, sides := 8) -> MeshInstance3D:
-	var mesh := SphereMesh.new()
-	mesh.radius = 0.5
-	mesh.height = 1.0
-	mesh.radial_segments = sides
-	@warning_ignore("integer_division")
-	mesh.rings = sides / 2
-	var piece := add(parent, mesh, at, color)
+	var key := "ball%d" % sides
+	if not _meshes.has(key):
+		var mesh := SphereMesh.new()
+		mesh.radius = 0.5
+		mesh.height = 1.0
+		mesh.radial_segments = sides
+		@warning_ignore("integer_division")
+		mesh.rings = sides / 2
+		_meshes[key] = mesh
+	var piece := add(parent, _meshes[key], at, color)
 	piece.scale = size
 	return piece
 

@@ -17,5 +17,5 @@ func _ready() -> void:
 	paving.set_shader_parameter("puddles", puddles)
 	paving.set_shader_parameter("stone", stone)
 	var piece := Shapes.box(self, Vector3(size.x, 1.0, size.y), Vector3(0, -0.5, 0), stone)
-	piece.mesh.material = paving
+	piece.material_override = paving
 	Shapes.collider(self, Vector3(size.x, 1.0, size.y), Vector3(0, -0.5, 0))

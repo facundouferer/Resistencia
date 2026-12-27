@@ -2,6 +2,7 @@ extends Node
 ## Plays the 3D game with simulated input. Run with:
 ##   godot --headless --fixed-fps 60 --path game res://tests/test_3d.tscn
 
+const STREET := "res://3d/world/street.tscn"
 const YARD := "res://3d/world/test_yard.tscn"
 const ACTIONS := ["walk_left", "walk_right", "walk_forward", "walk_back", "walk_slow", "dodge", "attack", "interact", "eat", "drink"]
 
@@ -23,6 +24,27 @@ func _ready() -> void:
 	await _test("whatever hides the hero fades and comes back", _fading)
 	await _test("entering a building hides its roof", _roof)
 	await _test("feet stay planted while moving", _feet)
+	await _test("ropes must be broken before moving", _ropes, STREET)
+	await _test("a blow turns to the nearest enemy and hurts once", _soft_aim, STREET)
+	await _test("three blows defeat a raider, who leaves scrap", _defeat, STREET)
+	await _test("a raider warns before hitting", _raider_hits, STREET)
+	await _test("dodging avoids the blow", _dodge_blow, STREET)
+	await _test("walls hide the hero from raiders", _sight, STREET)
+	await _test("the machete hits harder", _machete, STREET)
+	await _test("vines need the machete", _vines, STREET)
+	await _test("the shutter only opens from the alley", _shutter, STREET)
+	await _test("the exit stays closed", _exit, STREET)
+	await _test("eating and drinking use the backpack", _eat, STREET)
+	await _test("needs grow, and starving hurts", _needs, STREET)
+	await _test("sleeping passes the night, saves and brings raiders back", _sleep, STREET)
+	await _test("the light follows the clock", _light, STREET)
+	await _test("the map shows only what was explored", _map, STREET)
+	await _test("tracks advance the mission", _tracks, STREET)
+	await _test("the captive is freed once", _captive, STREET)
+	await _test("progress survives saving and loading", _save, STREET)
+	await _test("dying returns to the shelter with progress", _death, STREET)
+	await _test("a 2D save is converted without touching it", _old_save, STREET)
+	await _test("the whole street can be walked", _walkthrough, STREET)
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(GameState.save_path))
 	print("FAILED: %d" % _failures if _failures else "ALL TESTS PASSED")
 	get_tree().quit(1 if _failures else 0)
@@ -30,6 +52,7 @@ func _ready() -> void:
 
 func _test(title: String, body: Callable, scene := YARD) -> void:
 	GameState.reset()
+	GameState.data.hour = 20.0
 	_open(scene)
 	await _frames(20)
 	var passed: bool = await body.call()
@@ -50,6 +73,40 @@ func _open(scene: String) -> void:
 func _release() -> void:
 	for action: String in ACTIONS:
 		Input.action_release(action)
+
+
+func _reopen() -> void:
+	_scene.free()
+	_open(STREET)
+	await _frames(10)
+
+
+func _tap(action: String) -> void:
+	Input.action_press(action)
+	await _frames(2)
+	Input.action_release(action)
+	await _frames(2)
+
+
+## Leaves a single raider, standing still at `at` with the hero in front.
+func _duel(gap: float) -> Raider:
+	var raider: Raider = null
+	for other: Raider in get_tree().get_nodes_in_group("raiders"):
+		if raider == null:
+			raider = other
+		else:
+			other.free()
+	raider.global_position = Vector3(22, 0.05, 5)
+	raider.velocity = Vector3.ZERO
+	raider.reset()
+	raider.set_physics_process(false)
+	await _place(Vector3(22 - gap, 0.05, 5))
+	return raider
+
+
+func _blow() -> void:
+	await _tap("attack")
+	await _frames(32)
 
 
 func _frames(count: int) -> void:
@@ -190,3 +247,274 @@ func _feet() -> bool:
 		if worst > 0.04:
 			return false
 	return true
+
+
+func _ropes() -> bool:
+	GameState.data.bound = true
+	await _reopen()
+	var from := _hero.global_position
+	Input.action_press("walk_back")
+	await _frames(20)
+	var stuck := from.distance_to(_hero.global_position) < 0.1
+	Input.action_release("walk_back")
+	for i in 6:
+		await _tap("dodge")
+	await _frames(30)
+	Input.action_press("walk_back")
+	await _frames(20)
+	return stuck and not GameState.data.bound and from.distance_to(_hero.global_position) > 0.5 and Missions.status("trail") == Missions.ACTIVE
+
+
+func _soft_aim() -> bool:
+	var raider := await _duel(1.4)
+	_hero.facing = Vector3.FORWARD
+	await _blow()
+	return _hero.facing.dot(Vector3.RIGHT) > 0.9 and raider.health == raider.max_health - 1
+
+
+func _defeat() -> bool:
+	var raider := await _duel(1.4)
+	for i in 3:
+		await _place(raider.global_position + Vector3(-1.3, 0, 0))
+		await _blow()
+	return raider.is_down() and _hero.backpack.count(Backpack.Item.SCRAP) == 1
+
+
+func _raider_hits() -> bool:
+	var raider := await _duel(1.4)
+	raider.set_physics_process(true)
+	raider.look_towards(Vector3.LEFT)
+	var warned := false
+	for i in 200:
+		await _frames(1)
+		warned = warned or raider.is_warning()
+		if _hero.vitals.health < _hero.vitals.max_health:
+			return warned and i > 20
+	return false
+
+
+func _dodge_blow() -> bool:
+	var raider := await _duel(1.4)
+	raider.set_physics_process(true)
+	raider.look_towards(Vector3.LEFT)
+	for i in 200:
+		await _frames(1)
+		if raider.is_warning():
+			break
+	await _frames(20)
+	Input.action_press("walk_left")
+	await _tap("dodge")
+	await _frames(15)
+	return _hero.vitals.health == _hero.vitals.max_health
+
+
+func _sight() -> bool:
+	var raider := await _duel(6.0)
+	raider.look_towards(Vector3.LEFT)
+	await _frames(2)
+	var open := raider.sees_hero()
+	await _place(Vector3(37, 0.05, -4))
+	raider.global_position = Vector3(37, 0.05, 3)
+	raider.look_towards(Vector3.FORWARD)
+	_hero.global_position.x = 40.5
+	await _frames(2)
+	return open and not raider.sees_hero()
+
+
+func _machete() -> bool:
+	var raider := await _duel(1.4)
+	_hero.collect(Backpack.Item.MACHETE)
+	await _blow()
+	return raider.health == raider.max_health - 2
+
+
+func _vines() -> bool:
+	var vines: Gate = _scene.get_node("Vines")
+	await _place(vines.global_position + Vector3(-1.2, 0.05, 0))
+	_hero.facing = Vector3.RIGHT
+	await _blow()
+	var held := not vines.is_open
+	_hero.collect(Backpack.Item.MACHETE)
+	await _blow()
+	if not held or not vines.is_open:
+		return false
+	await _reopen()
+	return (_scene.get_node("Vines") as Gate).is_open
+
+
+func _shutter() -> bool:
+	var shutter: Gate = _scene.get_node("Shutter")
+	await _place(shutter.global_position + Vector3(0, 0.05, 1.2))
+	await _tap("interact")
+	var held := not shutter.is_open
+	await _place(shutter.global_position + Vector3(0, 0.05, -1.2))
+	await _tap("interact")
+	return held and shutter.is_open
+
+
+func _exit() -> bool:
+	var exit: Gate = _scene.get_node("PlazaExit")
+	await _place(exit.global_position + Vector3(-1.3, 0.05, 0))
+	_hero.collect(Backpack.Item.MACHETE)
+	await _tap("interact")
+	await _blow()
+	return not exit.is_open
+
+
+func _eat() -> bool:
+	_hero.survival.food = 20.0
+	_hero.survival.water = 20.0
+	_hero.backpack.add(Backpack.Item.FOOD)
+	_hero.backpack.add(Backpack.Item.WATER)
+	await _tap("eat")
+	await _tap("drink")
+	return _hero.survival.food > 50.0 and _hero.survival.water > 55.0 and not _hero.backpack.has(Backpack.Item.FOOD)
+
+
+func _clock() -> GameClock:
+	return _scene.get_node("Clock")
+
+
+func _needs() -> bool:
+	_clock().advance(2.0)
+	var hungry := _hero.survival.food < 73.0
+	_hero.survival.food = 0.0
+	_clock().advance(1.1)
+	return hungry and _hero.vitals.health == _hero.vitals.max_health - 1
+
+
+func _sleep() -> bool:
+	var raider := await _duel(1.4)
+	raider.take_damage(99, _hero.global_position)
+	await _frames(5)
+	_hero.survival.energy = 20.0
+	await _place(_scene.get_node("Shelter").global_position + Vector3(0, 0.05, 1.0))
+	await _tap("interact")
+	return _clock().day == 2 and _hero.survival.energy > 99.0 and GameState.has_save() and not raider.is_down()
+
+
+func _light() -> bool:
+	var night: Night = _scene.night
+	var dark := night.brightness()
+	_clock().advance(16.0)
+	await _frames(2)
+	return night.brightness() > dark * 2.0
+
+
+func _map() -> bool:
+	var explored: Explored = _scene.explored
+	var near := explored.has_seen(_hero.global_position)
+	var far := explored.has_seen(Vector3(80, 0, 5))
+	await _place(Vector3(80, 0.05, 5))
+	await _frames(20)
+	var view: Control = _scene.map_view
+	await _tap("map")
+	return near and not far and explored.has_seen(Vector3(80, 0, 5)) and view.visible and view.size.x > 1000.0 and get_tree().get_nodes_in_group("shelters").size() == 1
+
+
+func _tracks() -> bool:
+	for title: String in ["Track1", "Track2", "Track3"]:
+		await _place((_scene.get_node(title) as Node3D).global_position + Vector3(0, 0.05, 0.6))
+		await _tap("interact")
+	return Missions.step("trail") == 1 and _scene.get_node_or_null("Track1") == null
+
+
+func _captive() -> bool:
+	await _place(_scene.get_node("Captive1").global_position + Vector3(0, 0.05, 0.9))
+	await _tap("interact")
+	await _reopen()
+	return int(GameState.data.freed) == 1 and _scene.get_node_or_null("Captive1") == null
+
+
+func _save() -> bool:
+	await _place(_scene.get_node("Machete").global_position)
+	_hero.survival.energy = 20.0
+	await _place(_scene.get_node("Shelter").global_position + Vector3(0, 0.05, 1.0))
+	await _tap("interact")
+	GameState.reset()
+	if not GameState.load_game():
+		return false
+	await _reopen()
+	return (
+		_hero.backpack.has(Backpack.Item.MACHETE)
+		and _scene.get_node_or_null("Machete") == null
+		and _clock().day == 2
+		and _scene.explored.has_seen(Vector3(37, 0, -4))
+	)
+
+
+func _death() -> bool:
+	_hero.collect(Backpack.Item.MACHETE)
+	await _place(Vector3(66, 0.05, 5))
+	_hero.vitals.lose(99)
+	await _frames(100)
+	var home: Vector3 = _scene.get_node("Shelter").global_position
+	return _hero.global_position.distance_to(home) < 4.0 and _hero.vitals.health == _hero.vitals.max_health and _hero.backpack.has(Backpack.Item.MACHETE)
+
+
+func _old_save() -> bool:
+	var path := "user://test_old_save.json"
+	var text := JSON.stringify({
+		"day": 2, "hour": 1.5, "health": 4, "bound": false, "freed": 1,
+		"zone": "res://scenes/zones/rooftop.tscn", "entry": "Door", "items": {"0": 3, "2": 1, "5": 12},
+		"look": {"body": 0, "skin": 2, "hair": 3, "clothes": 0},
+		"missions": {"trail": {"status": "active", "step": 0, "count": 1}},
+		"taken": {"res://scenes/zones/street.tscn/Vines": true, "res://scenes/zones/street.tscn/Machete": true},
+	})
+	var file := FileAccess.open(path, FileAccess.WRITE)
+	file.store_string(text)
+	file.close()
+	var imported := Save3D.import_old(path)
+	await _reopen()
+	var kept := FileAccess.get_file_as_string(path) == text
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+	return (
+		imported and kept and _clock().day == 2 and _hero.backpack.has(Backpack.Item.MACHETE)
+		and _scene.get_node_or_null("Machete") == null and (_scene.get_node("Vines") as Gate).is_open
+	)
+
+
+## Walks with simulated keys towards each point. Returns false when it gets stuck.
+func _go(points: Array) -> bool:
+	for point: Vector2 in points:
+		var left := 1500
+		while true:
+			var to := point - Vector2(_hero.global_position.x, _hero.global_position.z)
+			if to.length() < 0.5:
+				break
+			left -= 1
+			if left <= 0:
+				print("  stuck at %s going to %s" % [_hero.global_position, point])
+				return false
+			var way := to.normalized()
+			for pair: Array in [["walk_left", -way.x], ["walk_right", way.x], ["walk_forward", -way.y], ["walk_back", way.y]]:
+				if pair[1] > 0.0:
+					Input.action_press(pair[0], pair[1])
+				else:
+					Input.action_release(pair[0])
+			await _frames(1)
+	_release()
+	return true
+
+
+func _walkthrough() -> bool:
+	for raider in get_tree().get_nodes_in_group("raiders"):
+		raider.free()
+	var start := Engine.get_physics_frames()
+	if not await _go([Vector2(8, 3), Vector2(17, 5), Vector2(37, 3), Vector2(37, -4)]):
+		return false
+	var machete: Node3D = _scene.get_node("Machete")
+	if not await _go([Vector2(machete.global_position.x, machete.global_position.z)]):
+		return false
+	if not _hero.backpack.has(Backpack.Item.MACHETE):
+		return false
+	if not await _go([Vector2(37, -4), Vector2(37, 3), Vector2(55.6, 5.5)]):
+		return false
+	_hero.facing = Vector3.RIGHT
+	await _blow()
+	if not await _go([Vector2(74, 5), Vector2(74, -10), Vector2(14.5, -10), Vector2(14.5, -8.2)]):
+		return false
+	await _tap("interact")
+	var arrived := await _go([Vector2(14.5, 3), Vector2(8, 3), Vector2(8, -2)])
+	print("  loop %.0f s" % ((Engine.get_physics_frames() - start) / 60.0))
+	return arrived

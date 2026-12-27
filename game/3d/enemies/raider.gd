@@ -1,0 +1,226 @@
+class_name Raider
+extends CharacterBody3D
+## Lapachos raider: patrols, chases on sight, raises the club as a warning and strikes.
+
+enum State { PATROL, CHASE, WARN, STRIKE, REST, STUNNED, DOWN }
+
+@export var max_health := 3
+@export var damage := 1
+@export var scrap := 1
+@export var patrol_speed := 1.4
+@export var chase_speed := 3.1
+## Patrols between its place and this offset.
+@export var patrol := Vector3(4, 0, 0)
+@export var sight := 9.0
+## Notices the hero at this distance even from behind.
+@export var hearing := 3.0
+@export var reach := 1.75
+@export var warn_time := 0.5
+@export var rest_time := 0.7
+@export var stun_time := 0.32
+@export var patience := 4.0
+
+var health := 0
+
+var _state := State.PATROL
+var _left := 0.0
+var _facing := Vector3.BACK
+var _is_going_out := true
+var _lost := 0.0
+var _hold := 0.0
+var _path := NavigationAgent3D.new()
+
+@onready var person: Person = $Person
+@onready var _home := global_position
+
+
+func _ready() -> void:
+	add_to_group("raiders")
+	add_child(_path)
+	_path.path_desired_distance = 0.6
+	_path.target_desired_distance = 0.6
+	person.dress(Color("a9713f"), Color("241c1a"), Color("5b4a3a"), Color("3a3f36"))
+	_wear_flower()
+	person.hold(_club())
+	reset()
+
+
+## Back to its place, healthy.
+func reset() -> void:
+	health = max_health
+	collision_layer = 4
+	velocity = Vector3.ZERO
+	person.set_pose(&"")
+	show()
+	_enter(State.PATROL, 0.0)
+
+
+func return_home() -> void:
+	global_position = _home
+	reset()
+
+
+func is_down() -> bool:
+	return _state == State.DOWN
+
+
+func is_warning() -> bool:
+	return _state == State.WARN
+
+
+func look_towards(way: Vector3) -> void:
+	_facing = way
+
+
+func take_damage(amount: int, from: Vector3) -> void:
+	if is_down():
+		return
+	health -= amount
+	var push := global_position - from
+	push.y = 0.0
+	velocity = push.normalized() * 5.5
+	_facing = -push.normalized() if push else _facing
+	_hold = 0.06
+	Impact.burst(self, Vector3(0, 1.2, 0), Color("ffcf7a"))
+	Sound.play("hit" if health > 0 else "defeat")
+	if health > 0:
+		person.play(&"hurt", stun_time)
+		_enter(State.STUNNED, stun_time)
+		return
+	person.set_pose(&"down")
+	collision_layer = 0
+	_enter(State.DOWN, 5.0)
+	var hero := _hero()
+	if hero and scrap:
+		hero.backpack.add(Backpack.Item.SCRAP, scrap)
+
+
+func sees_hero() -> bool:
+	var hero := _hero()
+	if hero == null:
+		return false
+	var to := hero.global_position - global_position
+	var distance := to.length()
+	if distance > sight or (distance > hearing and _facing.dot(to / distance) < 0.35):
+		return false
+	var eyes := global_position + Vector3(0, 1.5, 0)
+	var query := PhysicsRayQueryParameters3D.create(eyes, hero.global_position + Vector3(0, 1.2, 0), 1 | Gate.LAYER)
+	return get_world_3d().direct_space_state.intersect_ray(query).is_empty()
+
+
+func _physics_process(delta: float) -> void:
+	_hold -= delta
+	if _hold > 0.0:
+		return
+	_left -= delta
+	var wish := Vector3.ZERO
+	match _state:
+		State.PATROL:
+			wish = _patrol()
+		State.CHASE:
+			wish = _chase(delta)
+		State.WARN:
+			_face_hero()
+			if _left <= 0.0:
+				_strike()
+		State.STRIKE:
+			if _left <= 0.0:
+				_enter(State.REST, rest_time)
+		State.REST, State.STUNNED:
+			if _left <= 0.0:
+				_enter(State.CHASE, 0.0)
+		State.DOWN:
+			if _left <= 0.0:
+				hide()
+	var flat := Vector3(velocity.x, 0, velocity.z).move_toward(wish, 18.0 * delta)
+	velocity = Vector3(flat.x, 0.0 if is_on_floor() else velocity.y - 24.0 * delta, flat.z)
+	move_and_slide()
+	if wish:
+		_facing = wish.normalized()
+	person.rotation.y = lerp_angle(person.rotation.y, atan2(-_facing.x, -_facing.z), 1.0 - exp(-10.0 * delta))
+	person.advance(Vector2(velocity.x, velocity.z).dot(Vector2(_facing.x, _facing.z)), delta)
+
+
+func _patrol() -> Vector3:
+	if sees_hero():
+		_lost = 0.0
+		_enter(State.CHASE, 0.0)
+		return Vector3.ZERO
+	if _left > 0.0:
+		return Vector3.ZERO
+	var goal := _home + (patrol if _is_going_out else Vector3.ZERO)
+	if Vector2(goal.x - global_position.x, goal.z - global_position.z).length() < 0.7:
+		_is_going_out = not _is_going_out
+		_left = 1.4
+		return Vector3.ZERO
+	return _way_to(goal) * patrol_speed
+
+
+func _chase(delta: float) -> Vector3:
+	var hero := _hero()
+	_lost = 0.0 if sees_hero() else _lost + delta
+	if hero == null or _lost > patience:
+		_enter(State.PATROL, 0.0)
+		return Vector3.ZERO
+	if _gap(hero) < reach * 0.85 and _lost == 0.0:
+		_face_hero()
+		_enter(State.WARN, warn_time)
+		person.play(&"windup", warn_time * 1.4)
+		Sound.play("windup")
+		return Vector3.ZERO
+	return _way_to(hero.global_position) * chase_speed
+
+
+func _strike() -> void:
+	person.play(&"slash", 0.4)
+	Sound.play("slash")
+	_enter(State.STRIKE, 0.35)
+	var hero := _hero()
+	if hero == null or _gap(hero) > reach:
+		return
+	if _facing.dot((hero.global_position - global_position).normalized()) > 0.4:
+		hero.take_damage(damage, global_position)
+
+
+func _enter(state: State, seconds: float) -> void:
+	_state = state
+	_left = seconds
+
+
+func _face_hero() -> void:
+	var hero := _hero()
+	if hero:
+		var to := hero.global_position - global_position
+		_facing = Vector3(to.x, 0, to.z).normalized()
+
+
+func _gap(hero: Hero) -> float:
+	return global_position.distance_to(hero.global_position)
+
+
+## Direction around the walls. Goes straight when there is no path.
+func _way_to(goal: Vector3) -> Vector3:
+	_path.target_position = goal
+	var next := _path.get_next_path_position()
+	if next.distance_to(global_position) < 0.2:
+		next = goal
+	var to := next - global_position
+	return Vector3(to.x, 0, to.z).normalized()
+
+
+func _hero() -> Hero:
+	return get_tree().get_first_node_in_group("hero")
+
+
+func _club() -> Node3D:
+	var club := Node3D.new()
+	Shapes.tube(club, 0.075, 0.035, 0.75, Vector3(0, -0.3, 0), Color("5b4030"), 6)
+	return club
+
+
+## Pink lapacho blossom, the sign of the tribe.
+func _wear_flower() -> void:
+	for i in 5:
+		var angle := i * TAU / 5.0
+		Shapes.ball(person.chest(), Vector3(0.09, 0.09, 0.04), Vector3(-0.08 + cos(angle) * 0.055, 0.38 + sin(angle) * 0.055, -0.15), Color("e87aa8"), 6)
+	Shapes.box(person.chest(), Vector3(0.4, 0.07, 0.27), Vector3(0, 0.1, 0), Color("c9578a"))

@@ -19,8 +19,19 @@ func _ready() -> void:
 	_continue.pressed.connect(_continue_game)
 	$Menu/Sound.pressed.connect(_toggle_sound)
 	_show_sound()
+	_add_3d_entrance()
 	$Menu/Quit.pressed.connect(func() -> void: get_tree().quit())
 	($Menu/New if _continue.disabled else _continue).grab_focus()
+
+
+## Entrance to the 3D game while both versions live together.
+func _add_3d_entrance() -> void:
+	var button := Button.new()
+	button.text = "Probar la versión 3D"
+	button.custom_minimum_size = Vector2(0, 52)
+	button.pressed.connect(GameState.go_to.bind("res://3d/start.tscn"))
+	$Menu.add_child(button)
+	$Menu.move_child(button, $Menu/Quit.get_index())
 
 
 func _toggle_sound() -> void:

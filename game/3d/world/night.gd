@@ -5,7 +5,7 @@ extends Node3D
 const MOON := Color("7fa2e6")
 const SUN := Color("ffe2b0")
 const NIGHT_SKY := Color("0b1626")
-const DAY_SKY := Color("d79a6a")
+const DAY_SKY := Color("a9b3a6")
 
 var environment := Environment.new()
 var _light := DirectionalLight3D.new()
@@ -33,10 +33,17 @@ func _init() -> void:
 	show_daylight(0.0)
 
 
+## How much light the sky gives, to check the day and the night.
+func brightness() -> float:
+	return _light.light_energy
+
+
 func show_daylight(day: float) -> void:
 	_light.light_color = MOON.lerp(SUN, day)
-	_light.light_energy = lerpf(0.55, 1.5, day)
+	_light.light_energy = lerpf(0.95, 2.3, day)
 	environment.background_color = NIGHT_SKY.lerp(DAY_SKY, day)
-	environment.ambient_light_color = Color("4a6490").lerp(Color("c9b8a4"), day)
-	environment.ambient_light_energy = lerpf(0.55, 0.75, day)
+	environment.ambient_light_color = Color("5b78ad").lerp(Color("c9b8a4"), day)
+	environment.ambient_light_energy = lerpf(0.95, 0.9, day)
+	environment.volumetric_fog_density = lerpf(0.012, 0.003, day)
+	environment.fog_density = lerpf(0.004, 0.002, day)
 	environment.fog_light_color = NIGHT_SKY.lerp(DAY_SKY, day)

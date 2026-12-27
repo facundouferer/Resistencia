@@ -12,8 +12,6 @@ extends Node3D
 		height = value
 		_rebuild()
 
-const GREENS := [Color("2f6b3a"), Color("3f7f3f"), Color("27583a"), Color("4b8a45")]
-
 var _parts: Node3D
 
 
@@ -28,12 +26,11 @@ func _rebuild() -> void:
 		_parts.free()
 	_parts = Node3D.new()
 	add_child(_parts)
+	var random := RandomNumberGenerator.new()
+	random.seed = hash(global_position)
 	var number := int(absf(global_position.x * 13.0 + global_position.z * 7.0))
 	if kind == "bush":
-		for i in 4:
-			var angle := i * 1.7 + number
-			var leaf := Shapes.ball(_parts, Vector3(0.9, 0.7, 0.9) * (0.7 + 0.15 * ((i + number) % 3)), Vector3(cos(angle) * 0.4, 0.25 + 0.1 * i, sin(angle) * 0.4), GREENS[(i + number) % 4], 6)
-			leaf.rotation = Vector3(i, angle, 0)
+		Foliage.scatter(_parts, Foliage.crown(random, Vector3(0, 0.35, 0) * height, Vector3(0.7, 0.55, 0.7) * height, 260, 0.26))
 		return
 	var trunk := StaticBody3D.new()
 	trunk.collision_mask = 0
@@ -45,17 +42,30 @@ func _rebuild() -> void:
 	_parts.add_child(crown)
 	Shapes.collider(crown, Vector3(3.4, 1.8, 3.4), Vector3(0, height, 0))
 	if kind == "palm":
-		for i in 9:
-			var angle := i * TAU / 9.0 + number
-			for part in 2:
-				var frond := Shapes.box(crown, Vector3(0.42 - 0.14 * part, 0.04, 1.3), Vector3.ZERO, GREENS[(i + part) % 4])
-				var tilt := 0.15 + 0.75 * part
-				frond.basis = Basis(Vector3.UP, angle) * Basis(Vector3.RIGHT, -tilt)
-				var out := 0.6 + 1.15 * part
-				frond.position = Vector3(-sin(angle) * out, height - 0.02 - 0.62 * part, -cos(angle) * out)
+		_grow_palm(crown, random)
 	else:
+		var places: Array[Transform3D] = []
 		for i in 6:
 			var angle := i * TAU / 5.0 + number
 			var out := 0.0 if i == 5 else 1.05
-			var leaf := Shapes.ball(crown, Vector3(2.3, 1.6, 2.3) * (0.8 + 0.1 * ((i + number) % 4)), Vector3(cos(angle) * out, height + (0.75 if i == 5 else 0.1 * (i % 3)), sin(angle) * out), GREENS[(i + number) % 4], 7)
-			leaf.rotation.y = angle
+			var centre := Vector3(cos(angle) * out, height + (0.7 if i == 5 else 0.12 * (i % 3)), sin(angle) * out)
+			var radius := Vector3(1.05, 0.72, 1.05) * (0.85 + 0.1 * ((i + number) % 4))
+			Shapes.ball(crown, radius * 1.5, centre, Color("1c3a24"), 7)
+			places.append_array(Foliage.crown(random, centre, radius, 300, 0.27))
+		Foliage.scatter(crown, places)
+
+
+## Curved fronds with leaflets on both sides.
+func _grow_palm(crown: Node3D, random: RandomNumberGenerator) -> void:
+	var places: Array[Transform3D] = []
+	for i in 13:
+		var turn := Basis(Vector3.UP, i * TAU / 13.0 + random.randf_range(-0.2, 0.2))
+		var length := random.randf_range(1.9, 2.5)
+		var lift := random.randf_range(0.5, 1.1)
+		for j in 22:
+			var along := (j + 1) / 22.0
+			var at := turn * Vector3(0, lift * sin(along * 2.6) - along * along * 1.3, -along * length)
+			for side: float in [-1.0, 1.0]:
+				var way := (turn * Vector3(side, -0.45, -0.75)).normalized()
+				places.append(Foliage.leaf_at(at + Vector3(0, height, 0), way, 0.62 * sin(0.35 + along * 2.5), side * 0.4))
+	Foliage.scatter(crown, places)

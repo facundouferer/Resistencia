@@ -19,6 +19,8 @@ var _action := &""
 var _action_left := 0.0
 var _action_seconds := 1.0
 var _pose := &""
+## The last pose, still visible while it fades.
+var _shown_pose := &""
 var _pose_blend := 0.0
 
 var _body: Node3D
@@ -107,7 +109,9 @@ func set_pose(pose: StringName) -> void:
 	if pose:
 		_shown_pose = pose
 
-var _shown_pose := &""
+## Where to pin things on the clothes.
+func chest() -> Node3D:
+	return _torso
 
 
 ## 0 left, 1 right, or -1 when no foot carries the weight.

@@ -1,8 +1,11 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=8 format=3]
 
 [ext_resource type="Script" path="res://3d/player/hero.gd" id="1"]
 [ext_resource type="Script" path="res://3d/player/hero_camera.gd" id="2"]
 [ext_resource type="Script" path="res://3d/visuals/person.gd" id="3"]
+[ext_resource type="Script" path="res://scripts/vitals.gd" id="4"]
+[ext_resource type="Script" path="res://scripts/survival.gd" id="5"]
+[ext_resource type="Script" path="res://scripts/backpack.gd" id="6"]
 
 [sub_resource type="CapsuleShape3D" id="body"]
 radius = 0.3
@@ -10,6 +13,7 @@ height = 1.75
 
 [node name="Hero" type="CharacterBody3D"]
 collision_layer = 2
+collision_mask = 21
 floor_snap_length = 0.35
 script = ExtResource("1")
 
@@ -24,3 +28,18 @@ script = ExtResource("3")
 current = true
 script = ExtResource("2")
 target = NodePath("..")
+
+[node name="Glow" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.6, 1.6)
+light_color = Color(1, 0.9, 0.76, 1)
+light_energy = 0.9
+omni_range = 5.0
+
+[node name="Vitals" type="Node" parent="."]
+script = ExtResource("4")
+
+[node name="Survival" type="Node" parent="."]
+script = ExtResource("5")
+
+[node name="Backpack" type="Node" parent="."]
+script = ExtResource("6")

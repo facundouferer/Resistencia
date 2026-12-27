@@ -1,6 +1,16 @@
 class_name Hero
 extends CharacterBody3D
-## The protagonist: walks in any direction and dodges. Tune the exported values to adjust the feel.
+## The protagonist: walks in any direction, dodges, fights and uses things.
+## Tune the exported values to adjust the feel.
+
+signal noticed(text: String)
+signal sleep_requested
+signal died
+## Emitted when the ropes from the opening scene break.
+signal freed
+
+const PULLS_TO_BREAK_FREE := 6
+const STEP_DISTANCE := 1.35
 
 @export_group("Movement")
 @export var run_speed := 5.6
@@ -17,17 +27,49 @@ extends CharacterBody3D
 ## Seconds without damage from the start of the dodge.
 @export var dodge_safe := 0.26
 
+@export_group("Combat")
+@export var reach := 1.8
+## A blow turns to an enemy this close, unless it is behind.
+@export var aim_distance := 2.9
+## The blow lands while the arm is extended: from `attack_start` to `attack_end`.
+@export var attack_start := 0.1
+@export var attack_end := 0.28
+@export var attack_time := 0.42
+## Speed while striking, because the feet are planted.
+@export var attack_step := 0.3
+## Push towards the enemy when it is out of reach.
+@export var lunge := 6.0
+@export var invulnerability_time := 0.8
+## A press this many seconds early still counts.
+@export var attack_buffer := 0.16
+
+@export_group("Survival")
+## Speed multiplier while exhausted.
+@export var tired_speed := 0.6
+
+@export_group("")
 ## Falling below this height returns the hero to the last safe place.
 @export var lowest := -8.0
 
 ## Horizontal direction the hero looks at.
 var facing := Vector3.FORWARD
+var bound := false
 
 var _spawn := Vector3.ZERO
 var _dodge_left := 0.0
 var _dodge_wait := 0.0
 var _safe_left := 0.0
+var _blink_left := 0.0
+var _attack_left := 0.0
+var _attack_asked := 0.0
+var _hold := 0.0
+var _hit: Array[Node] = []
+var _pulls := 0
+var _walked := 0.0
 
+@onready var vitals: Vitals = $Vitals
+@onready var survival: Survival = $Survival
+@onready var backpack: Backpack = $Backpack
 @onready var person: Person = $Person
 @onready var camera: HeroCamera = $Camera
 
@@ -35,17 +77,37 @@ var _safe_left := 0.0
 func _ready() -> void:
 	add_to_group("hero")
 	_spawn = global_position
+	var look: Dictionary = GameState.data.look
+	person.dress(
+		CharacterArt.SKINS[int(look.skin)], CharacterArt.HAIRS[int(look.hair)],
+		CharacterArt.CLOTHES[int(look.clothes)], Color("39424f"), int(look.body) == 0
+	)
+	backpack.changed.connect(_show_tool)
+	vitals.died.connect(_die)
+	survival.starving.connect(lose_health.bind(1))
 
 
 func _physics_process(delta: float) -> void:
+	_hold -= delta
+	if _hold > 0.0:
+		return
+	if bound:
+		_struggle(delta)
+		return
+	_blink_left = maxf(_blink_left - delta, 0.0)
+	_attack_left = maxf(_attack_left - delta, 0.0)
 	_dodge_left = maxf(_dodge_left - delta, 0.0)
 	_dodge_wait = maxf(_dodge_wait - delta, 0.0)
 	_safe_left = maxf(_safe_left - delta, 0.0)
+	_fight(delta)
 	_steer(delta)
 	_fall(delta)
 	move_and_slide()
+	_make_steps(delta)
+	_use_items()
 	_turn(delta)
 	person.advance(Vector2(velocity.x, velocity.z).length(), delta)
+	person.visible = int(_blink_left * 16.0) % 2 == 0
 	if global_position.y < lowest:
 		respawn()
 
@@ -59,6 +121,43 @@ func start_at(point: Vector3) -> void:
 func respawn() -> void:
 	velocity = Vector3.ZERO
 	start_at(_spawn)
+
+
+func collect(item: Backpack.Item, amount := 1) -> void:
+	backpack.add(item, amount)
+	Sound.play("tool" if item in Backpack.TOOLS else "pickup", 0.0)
+	noticed.emit("+ " + Backpack.NAMES[item] + (" x%d" % amount if amount > 1 else ""))
+
+
+func take_damage(amount: int, from: Vector3) -> void:
+	if is_invulnerable():
+		return
+	_safe_left = invulnerability_time
+	_blink_left = invulnerability_time
+	var push := global_position - from
+	velocity = Vector3(push.x, 0, push.z).normalized() * 7.0
+	_attack_left = 0.0
+	person.play(&"hurt", 0.35)
+	camera.shake(0.16)
+	lose_health(amount)
+
+
+## Direct health loss, without push or invulnerability.
+func lose_health(amount: int) -> void:
+	Sound.play("hurt")
+	vitals.lose(amount)
+
+
+## The closest thing that can be used, or null.
+func nearby_usable() -> Node3D:
+	var best: Node3D = null
+	var best_gap := INF
+	for thing: Node3D in get_tree().get_nodes_in_group("usables"):
+		var gap: float = thing.gap_to(global_position)
+		if gap < best_gap and gap <= (1.7 if thing is Gate else (thing as UsePoint).reach):
+			best = thing
+			best_gap = gap
+	return best
 
 
 func is_dodging() -> bool:
@@ -82,16 +181,20 @@ func _steer(delta: float) -> void:
 	if _dodge_left > 0.0:
 		return
 	var speed := slow_speed if Input.is_action_pressed("walk_slow") else run_speed
+	speed *= tired_speed if survival.is_tired() else 1.0
+	if _attack_left > 0.0:
+		speed *= attack_step
 	var flat := Vector3(velocity.x, 0, velocity.z)
 	flat = flat.move_toward(wish * speed, (acceleration if wish else friction) * delta)
 	velocity = Vector3(flat.x, velocity.y, flat.z)
-	if wish:
+	if wish and _attack_left <= 0.0:
 		facing = wish.normalized()
 
 
 func _dodge(wish: Vector3) -> void:
 	facing = wish.normalized() if wish else facing
 	velocity = Vector3(facing.x * dodge_speed, velocity.y, facing.z * dodge_speed)
+	_attack_left = 0.0
 	_dodge_left = dodge_time
 	_dodge_wait = dodge_time + dodge_pause
 	_safe_left = maxf(_safe_left, dodge_safe)
@@ -105,3 +208,122 @@ func _fall(delta: float) -> void:
 
 func _turn(delta: float) -> void:
 	person.rotation.y = lerp_angle(person.rotation.y, atan2(-facing.x, -facing.z), 1.0 - exp(-turning * delta))
+
+
+func _fight(delta: float) -> void:
+	_attack_asked = attack_buffer if Input.is_action_just_pressed("attack") else maxf(_attack_asked - delta, 0.0)
+	if _attack_asked > 0.0 and _attack_left <= 0.0 and _dodge_left <= 0.0:
+		_start_blow()
+	var elapsed := attack_time - _attack_left
+	if _attack_left <= 0.0 or elapsed < attack_start or elapsed > attack_end:
+		return
+	var has_machete := backpack.has(Backpack.Item.MACHETE)
+	for raider: Raider in get_tree().get_nodes_in_group("raiders"):
+		if raider in _hit or raider.is_down() or not _reaches(raider.global_position):
+			continue
+		_hit.append(raider)
+		raider.take_damage(vitals.machete_damage if has_machete else vitals.attack_damage, global_position)
+		# Both stop for an instant, which gives weight to the blow.
+		_hold = 0.06
+		camera.shake(0.07)
+	for gate: Gate in get_tree().get_nodes_in_group("gates"):
+		if gate not in _hit and gate.data.look == "vines" and gate.gap_to(global_position) < reach:
+			_hit.append(gate)
+			gate.use(self)
+
+
+func _start_blow() -> void:
+	_attack_asked = 0.0
+	_attack_left = attack_time
+	_hit.clear()
+	var has_machete := backpack.has(Backpack.Item.MACHETE)
+	person.play(&"slash" if has_machete else &"punch", attack_time)
+	Sound.play("slash" if has_machete else "punch")
+	var enemy := _aim()
+	if enemy == null:
+		return
+	var to := enemy.global_position - global_position
+	facing = Vector3(to.x, 0, to.z).normalized()
+	if to.length() > 1.3:
+		velocity = facing * lunge
+
+
+## The best enemy to hit: close, and not opposite to where the player points.
+func _aim() -> Raider:
+	var wish := _wish()
+	var way := wish.normalized() if wish else facing
+	var best: Raider = null
+	var best_score := INF
+	for raider: Raider in get_tree().get_nodes_in_group("raiders"):
+		var to := raider.global_position - global_position
+		var turn := way.angle_to(Vector3(to.x, 0, to.z).normalized())
+		if raider.is_down() or to.length() > aim_distance or turn > deg_to_rad(115.0):
+			continue
+		var score := to.length() + turn * 0.6
+		if score < best_score:
+			best = raider
+			best_score = score
+	return best
+
+
+func _reaches(point: Vector3) -> bool:
+	var to := point - global_position
+	return to.length() < reach and facing.dot(to.normalized()) > 0.3
+
+
+func _struggle(delta: float) -> void:
+	person.set_pose(&"tied")
+	person.advance(0.0, delta)
+	velocity = Vector3.ZERO
+	if not Input.is_action_just_pressed("dodge"):
+		return
+	_pulls += 1
+	Sound.play("rope")
+	person.play(&"hurt", 0.2)
+	if _pulls >= PULLS_TO_BREAK_FREE:
+		bound = false
+		_dodge_wait = 0.4
+		person.set_pose(&"")
+		freed.emit()
+		noticed.emit("¡Libre! Hay que encontrar a tu hijo")
+
+
+func _use_items() -> void:
+	if Input.is_action_just_pressed("eat"):
+		if backpack.use(Backpack.Item.FOOD):
+			survival.eat(vitals.food_value)
+			Sound.play("eat")
+		else:
+			noticed.emit("No queda comida")
+	if Input.is_action_just_pressed("drink"):
+		if backpack.use(Backpack.Item.WATER):
+			survival.drink(vitals.water_value)
+			Sound.play("drink")
+		else:
+			noticed.emit("No queda agua")
+	if Input.is_action_just_pressed("interact"):
+		var target := nearby_usable()
+		if target:
+			target.use(self)
+
+
+func _make_steps(delta: float) -> void:
+	if not is_on_floor() or _dodge_left > 0.0:
+		return
+	_walked += Vector2(velocity.x, velocity.z).length() * delta
+	if _walked >= STEP_DISTANCE:
+		_walked = 0.0
+		Sound.play("step", 0.15)
+
+
+func _show_tool() -> void:
+	person.hold(ItemDrop.blade() if backpack.has(Backpack.Item.MACHETE) else null)
+
+
+func _die() -> void:
+	died.emit()
+	respawn()
+	survival.recover()
+	_safe_left = invulnerability_time
+	_blink_left = invulnerability_time
+	vitals.fill()

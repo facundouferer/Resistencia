@@ -90,6 +90,15 @@ func is_taken(node: Node) -> bool:
 	return data.taken.has(_key(node))
 
 
+## The same memory for the 3D game, with names that do not depend on scene files: "street/Machete".
+func mark(id: String) -> void:
+	data.taken[id] = true
+
+
+func is_marked(id: String) -> bool:
+	return data.taken.has(id)
+
+
 func has_save() -> bool:
 	return FileAccess.file_exists(save_path)
 

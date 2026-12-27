@@ -49,6 +49,12 @@ const WALL := 0.25
 		is_lit = value
 		_rebuild()
 
+## Leaves hanging from the roof, from 0 to 1.
+@export_range(0.0, 1.0) var overgrowth := 0.4:
+	set(value):
+		overgrowth = value
+		_rebuild()
+
 var roof: Fadeable
 var _parts: Node3D
 
@@ -80,7 +86,8 @@ func _build_block() -> void:
 	roof = null
 	var block := _piece(size, Vector3(0, size.y / 2.0, -size.z / 2.0), color)
 	block.position = Vector3(0, 0, 0)
-	Shapes.box(block, Vector3(size.x + 0.3, 0.35, size.z + 0.3), Vector3(0, size.y + 0.1, -size.z / 2.0), color.darkened(0.25))
+	Shapes.wall(Shapes.box(block, Vector3(size.x + 0.3, 0.35, size.z + 0.3), Vector3(0, size.y + 0.1, -size.z / 2.0), color.darkened(0.25)), color.darkened(0.25))
+	_overgrow(block)
 	_windows(block, 0.0 if size.y < 4.5 else 3.4)
 	_front(block)
 	if ruined:
@@ -102,6 +109,7 @@ func _build_room() -> void:
 			Shapes.box(part[0], Vector3(part[2] - 0.9, 1.5, 0.06), Vector3(part[1], 1.45, 0.02), glass, 1.1 if is_lit else 0.0)
 	var top := _piece(Vector3(door_width, size.y - 2.4, WALL), Vector3(door, (size.y + 2.4) / 2.0, -WALL / 2.0), color)
 	_front(top)
+	_overgrow(top)
 	var cover := Vector3(size.x * (0.55 if ruined else 1.0), 0.25, size.z)
 	roof = _piece(cover, Vector3(-(size.x - cover.x) / 2.0, size.y + 0.12, middle.z), color.darkened(0.3))
 	Shapes.box(_parts, Vector3(size.x - 0.1, 0.06, size.z - 0.1), Vector3(0, 0.0, middle.z), Color("4d4038"))
@@ -115,7 +123,7 @@ func _build_room() -> void:
 
 func _piece(extent: Vector3, at: Vector3, tint: Color) -> Fadeable:
 	var body := Fadeable.new()
-	Shapes.box(body, extent, at, tint)
+	Shapes.wall(Shapes.box(body, extent, at, tint), tint)
 	Shapes.collider(body, extent, at)
 	_parts.add_child(body)
 	return body
@@ -154,6 +162,25 @@ func _front(parent: Node3D) -> void:
 		for i in stripes:
 			var cloth := Shapes.box(parent, Vector3(width / stripes, 0.06, 1.35), Vector3((i + 0.5) * width / stripes - width / 2.0, 2.45, 0.62), Color("a8433c") if i % 2 else Color("cfc7b4"))
 			cloth.rotation.x = 0.35
+
+
+func _overgrow(parent: Node3D) -> void:
+	var random := RandomNumberGenerator.new()
+	random.seed = hash(global_position)
+	var places: Array[Transform3D] = []
+	for i in int(size.x * 1.6 * overgrowth):
+		var x := random.randf_range(-0.5, 0.5) * size.x
+		var length := random.randf_range(0.4, 1.0) * size.y * 0.55
+		for j in int(length * 18.0):
+			var at := Vector3(x + sin(j * 0.17 + i) * 0.16 + random.randf_range(-0.1, 0.1), size.y + 0.2 - j / 18.0, 0.14)
+			var way := Vector3(random.randf_range(-0.6, 0.6), -0.7, random.randf_range(0.2, 0.8)).normalized()
+			places.append(Foliage.leaf_at(at, way, random.randf_range(0.14, 0.27), random.randf() * TAU))
+	for i in int(size.x * size.z * 1.1 * overgrowth) if not hollow else 0:
+		var on_roof := Vector3(random.randf_range(-0.5, 0.5) * size.x, size.y + 0.25, -random.randf() * size.z)
+		for j in 9:
+			places.append(Foliage.leaf_at(on_roof, Vector3(random.randf_range(-0.8, 0.8), 1, random.randf_range(-0.8, 0.8)).normalized(), random.randf_range(0.2, 0.5), random.randf() * TAU))
+	if places:
+		Foliage.scatter(parent, places)
 
 
 func _rubble(parent: Node3D) -> void:
