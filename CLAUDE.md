@@ -5,7 +5,8 @@ Videojuego en Godot 4.7.2 para Mac y Windows. Está en migración de 2D lateral 
 ## Antes de trabajar
 
 - Leer `docs/MIGRACION_3D.md`: tiene el estado, las decisiones, el orden y las preguntas abiertas.
-- El trabajo va por fases. Al terminar cada una hay que frenar y esperar la aprobación de Facundo.
+- El trabajo va por fases y se avanza de corrido, sin pedir aprobación entre una y otra (pedido de Facundo del 2026-12-26). Ante una duda de diseño, seguir la recomendación de ese documento y anotar la decisión.
+- Frenar solo para borrar algo del 2D, subir a GitHub, comprar o descargar assets, o definir historia que no esté escrita.
 - Verificar que no haya cambios sin guardar. La carpeta `.atl/` la generan herramientas externas y no se incluye en los commits.
 
 ## Reglas

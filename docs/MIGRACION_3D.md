@@ -2,7 +2,7 @@
 
 Documento de seguimiento para pasar Resistencia de juego lateral en pixel art a juego 3D con cámara alta y estructura metroidvania.
 
-**Estado:** Fase 0 (diagnóstico) escrita el 26 de diciembre de 2026. Falta la aprobación de Facundo. No se cambió código del juego.
+**Estado:** Fase 0 aprobada el 26 de diciembre de 2026. Fase 1 en curso. Desde esa fecha se avanza sin pedir aprobación entre fases.
 
 ## Punto de partida
 
@@ -214,6 +214,7 @@ Cada una tiene una recomendación. Con «sí a todo» alcanza para avanzar.
 |---|---|
 | 2026-12-26 | Facundo pide llevar el juego a 3D por fases y decide seguir sin el prototipo |
 | 2026-12-26 | Fase 0: etiqueta `antes-de-3d`, línea de base verificada y este diagnóstico |
+| 2026-12-26 | Facundo aprueba la Fase 0, sin salto y con `Forward+`, y pide avanzar sin aprobar cada fase. Las demás preguntas siguen la recomendación |
 
 ## Fuentes
 
