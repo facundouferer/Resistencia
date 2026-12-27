@@ -2,7 +2,7 @@
 
 Documento de seguimiento para pasar Resistencia de juego lateral en pixel art a juego 3D con cámara alta y estructura metroidvania.
 
-**Estado:** Fase 0 aprobada el 26 de diciembre de 2026. Fases 1, 2 y 3 terminadas. Sigue la Fase 4. Desde esa fecha se avanza sin pedir aprobación entre fases.
+**Estado:** Fase 0 aprobada el 26 de diciembre de 2026. Fases 1 a 4 terminadas. Sigue la Fase 5, que no empezó: Facundo pidió frenar al cerrar la 4. Desde esa fecha se avanza sin pedir aprobación entre fases.
 
 ## Punto de partida
 
@@ -23,7 +23,7 @@ El mayor cambio de diseño está en tres zonas basadas en trepar o saltar (edifi
 
 - **Hecho:** protagonista mujer u hombre con los tonos de piel, pelo y ropa del creador; cuatro Lapachos distintos, reconocibles por el rosa de la ropa, y chicos cautivos. Animaciones capturadas de personas reales y pies que no patinan (menos de 2 cm por paso).
 - **Creador de personaje:** «Nueva partida» en el 3D abre el creador con la persona real, que se gira arrastrando el mouse.
-- **Ignacio:** tiene modelo y pelea (16 de vida, avisa, embiste y a veces salta). Deja de apuntar un cuarto de segundo antes de embestir, para que se lo pueda esquivar. Todavía no aparece en el juego: su lugar es el parque, que llega en la Fase 4.
+- **Ignacio:** tiene modelo y pelea (16 de vida, avisa, embiste y a veces salta). Deja de apuntar un cuarto de segundo antes de embestir, para que se lo pueda esquivar. Todavía no aparece en el juego: su lugar es el parque, que es del capítulo dos.
 - **Sobrevivientes:** Rosa, Tito y Benja tienen modelo. Tito ya está en la peatonal y da su misión, que no se puede completar hasta que existan las terrazas. Rosa y Benja esperan la plaza.
 - La cámara pasó de 19 a 10 metros para que se vean las personas.
 - El esquive ahora es una rodada de 0,46 s y 3,4 m; antes duraba 0,28 s. El tiempo sin recibir daño no cambió.
@@ -32,6 +32,33 @@ El mayor cambio de diseño está en tres zonas basadas en trepar o saltar (edifi
 - Cuadros por segundo en una Mac M1 a 1280×720: 172–257 en Baja, 82–136 en Media y 42–85 en Alta. El valor más bajo es el arranque. Falta medir en Windows.
 
 ![Pelea en la peatonal](capturas/personajes-3d.jpg)
+
+## Fase 4: capítulo uno
+
+**Hecho.** Un solo mapa (`game/3d/world/city.tscn`) con ocho barrios y sin pantallas de carga: peatonal, terrazas, plaza, Domo, edificio inundado, puesto, peaje y puerto. Las seis misiones, el bote, los guardias con cono de visión, los lanzadores, el portaescudos, el recaudador y las cinemáticas del secuestro, el despertar y el cierre.
+
+![El capítulo uno](capturas/capitulo-uno-3d.jpg)
+
+![Cinemática inicial](capturas/cinematica-3d.jpg)
+
+**Decidido.**
+
+- El bote está en el Domo y reemplaza al garfio. La grabación que lo nombraba cambia solo en 3D.
+- La barreta está en el puerto, al que se llega únicamente con el bote.
+- Benja dice «Buscale la espalda» en lugar de «Saltalo», también solo en 3D.
+- El secuestro sigue el orden y la frase del pedido.
+- El río, el parque y la pelea con Ignacio son del capítulo dos. La barrera del río queda cerrada con un aviso.
+- Sin salto, «Agua limpia» es una bajada de cinco niveles: al sacar el filtro se derrumba la escalera corta.
+- Los enemigos vuelven al dormir. Un jefe que gana recupera toda la vida.
+- El recaudador pasa de 26 a 32 de vida y descansa 1,2 s en lugar de 1,3 s. Con los valores del 2D caía hasta sin esquivar.
+- Si se abandonan las terrazas durante la transmisión, la radio se corta y hay que volver a empezar.
+- Las cinemáticas necesitan un cuerpo conocido: las ataduras y los ojos cerrados se ajustan a mano para cada modelo.
+
+**Corregido también en el 2D.** Llevarle a Rosa el filtro y el mapa en la misma visita dejaba sin empezar «El recaudador». Ahora escucha una noticia por vez.
+
+**Probado.** Pasan 157 pruebas automáticas: 57 del 2D, 47 del 3D, 32 del capítulo y 21 de las cinemáticas. Jugadores simulados recorrieron cada misión con los enemigos activos. En una Mac con M1, a 1280 × 720 y calidad Media, todos los barrios pasan los 80 cuadros por segundo.
+
+**Falta.** Que una persona juegue el capítulo y mire las cinemáticas en movimiento, y probar un mando y Windows. Corriendo directo al mapa del puesto, sin esconderse, se llega 3 de cada 8 veces: hay que ver jugando si es demasiado fácil.
 
 ## Inventario y clasificación
 
@@ -232,6 +259,8 @@ Cada una tiene una recomendación. Con «sí a todo» alcanza para avanzar.
 | 2026-12-26 | Fase 1: personaje, cámara, transparencia, calidad gráfica y pruebas |
 | 2026-12-26 | Fase 2: peatonal jugable en `game/3d/world/street.tscn` |
 | 2026-12-26 | Facundo juega la peatonal: el escenario puede quedar así, pero los personajes tienen que parecer reales. Aprueba las descargas y lo necesario para terminar el juego |
+| 2026-12-26 | Facundo pide hacer la Fase 4 y frenar |
+| 2026-12-27 | Fase 4: capítulo uno completo en 3D. Se frena acá |
 
 ### Cierre de la Fase 2
 

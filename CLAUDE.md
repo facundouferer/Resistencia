@@ -32,7 +32,10 @@ Videojuego en Godot 4.7.2 para Mac y Windows. Está en migración de 2D lateral 
 
 - Está en `game/3d/`: `player`, `enemies`, `world`, `visuals` y `data`. La lógica compartida con el 2D sigue en `game/scripts/`.
 - Escala: 1 metro son 50 píxeles del 2D. La cámara mira desde +Z hacia −Z.
-- `district.gd` une personaje, reloj, luz, pantalla, misiones y mapa. Un barrio nuevo es otra escena con ese script y otro `id`.
+- El mapa es `world/city.tscn`: `city.gd` une personaje, reloj, luz, pantalla, misiones y guardado, y contiene todos los barrios.
+- Cada barrio es una escena con `district.gd`, su `id`, su `area` y un `Start`. Uno nuevo se suma a `city.tscn` sin superponer su `area`.
+- Las paredes y pisos sueltos son `Piece`, las escaleras `Ramp` y los adornos `Prop`. El agua (`Water`) se cruza solo con el bote.
+- Las cinemáticas están en `3d/story_3d.gd` y se piden con `Save3D.tell_story()`.
 - Los bloqueos son recursos `GateData` en `game/3d/data/`.
 - Lo que se usa con E hereda de `UsePoint`. Lo que tapa al personaje hereda de `Fadeable`.
 - El nombre del nodo identifica al objeto en la partida (`street/Machete`): no renombrar nodos ya publicados.
@@ -56,6 +59,14 @@ Se ejecutan desde la raíz. En esta Mac, Godot está en `/Applications/Godot.app
 
 ```bash
 /Applications/Godot.app/Contents/MacOS/Godot --headless --fixed-fps 60 --path game res://tests/test_3d.tscn
+```
+
+```bash
+/Applications/Godot.app/Contents/MacOS/Godot --headless --fixed-fps 60 --path game res://tests/test_chapter.tscn
+```
+
+```bash
+/Applications/Godot.app/Contents/MacOS/Godot --headless --fixed-fps 60 --path game res://tests/test_story_3d.tscn
 ```
 
 ```bash

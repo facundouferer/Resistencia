@@ -29,6 +29,17 @@ El botón derecho del mouse también usa y habla.
 
 Mover al personaje con el teclado cancela el destino marcado con un clic.
 
+**Diferencias con el 2D**
+
+- Todo el capítulo uno es un solo mapa, sin puertas entre zonas. Al terminar la peatonal, hacia el este, está la plaza; antes de llegar, un pasaje al norte sube a las terrazas. En la plaza, el Domo, el edificio inundado y el puesto quedan al norte, el peaje al este y el puerto al sur, cruzando el agua.
+- No hay salto. Las alturas se suben por escaleras.
+- El bote está en el Domo y reemplaza al garfio. Con él en la mochila, se rema al entrar al agua. Arriba del bote no se pelea ni se esquiva.
+- La barreta está en el puerto, así que hace falta el bote para alcanzarla.
+- Los guardias muestran en el piso el cono de lo que ven. Quieto o despacio entre los yuyos, nadie te ve.
+- Las piedras y las bolsas de monedas marcan en el piso dónde van a caer.
+- Al sacar el filtro se derrumba la escalera corta del cuarto nivel y hay que volver por la larga.
+- La salida del peaje hacia el río queda cerrada: es del capítulo dos.
+
 ## Reglas generales
 
 - **Vida:** 5 puntos al empezar. Al perderlos, se reaparece en la entrada de la zona.

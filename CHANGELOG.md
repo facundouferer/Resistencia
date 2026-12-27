@@ -10,6 +10,8 @@
 - **Fase 3 (2026-12-26):** personas realistas con movimiento capturado en lugar de los muñecos provisorios, cuatro Lapachos distintos, cámara más cercana y esquive con rodada.
 - **Fase 3, elenco (2026-12-26):** creador de personaje con vista previa 3D, Ignacio con su pelea, Tito en la peatonal y modelos para Rosa y Benja.
 - **Mouse (2026-12-26):** clic para caminar o pegar, clic derecho para usar y rueda para acercar o alejar la cámara.
+- **Fase 4 (2026-12-26):** capítulo uno completo en un solo mapa conectado: peatonal, terrazas, plaza, Domo, edificio inundado, puesto, peaje y puerto. Las seis misiones, el bote, las zonas inundadas, guardias con cono de visión, lanzadores, portaescudos, el recaudador y las cinemáticas del secuestro, el despertar y el cierre del capítulo.
+- **Corrección (2026-12-27):** «El recaudador» ya no queda sin empezar si se le llevan a Rosa el filtro y el mapa juntos. Vale para el 2D y el 3D.
 
 ## 0.1.0 (2026-12-24)
 

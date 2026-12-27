@@ -10,7 +10,7 @@ Videojuego 2D de plataformas, pelea y supervivencia, hecho en Godot para Mac y W
 
 El capítulo uno se puede jugar entero, con seis misiones. Falta que una persona lo juegue de punta a punta para medir la duración y la dificultad. El detalle está en [avance.md](docs/avance.md).
 
-El juego está en migración a 3D. Se abre la versión 2D, y desde su menú «Probar la versión 3D» lleva a la peatonal 3D. El plan y el estado están en [MIGRACION_3D.md](docs/MIGRACION_3D.md).
+El juego está en migración a 3D. Se abre la versión 2D, y desde su menú «Probar la versión 3D» lleva al capítulo uno en 3D. El plan y el estado están en [MIGRACION_3D.md](docs/MIGRACION_3D.md).
 
 ## Documentación
 
@@ -59,6 +59,8 @@ godot --headless --fixed-fps 60 --path game res://tests/test_runner.tscn
 
 ```bash
 godot --headless --fixed-fps 60 --path game res://tests/test_3d.tscn
+godot --headless --fixed-fps 60 --path game res://tests/test_chapter.tscn
+godot --headless --fixed-fps 60 --path game res://tests/test_story_3d.tscn
 ```
 
 Para ir más rápido, en el primer comando se pueden correr tres partes a la vez agregando al final `-- 1/3`, `-- 2/3` y `-- 3/3`.
